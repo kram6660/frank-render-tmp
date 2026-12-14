@@ -1,0 +1,56 @@
+name: charkit
+on:
+  workflow_dispatch:
+    inputs:
+      n: {description: 'jobs', default: '12'}
+      ids: {description: 'only these track ids (comma), empty=all', default: ''}
+      out: {description: 'release asset name', default: 'seq_frank.tar'}
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {matrix: '${{ steps.p.outputs.matrix }}'}
+    steps:
+      - id: p
+        run: python3 -c "import json;print('matrix='+json.dumps({'k':list(range(int('${{ inputs.n }}')))}))" >> $GITHUB_OUTPUT
+  gen:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, max-parallel: 20, matrix: '${{ fromJson(needs.plan.outputs.matrix) }}'}
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          pip install -q numpy scipy opencv-python-headless pillow resvg_py
+          mkdir -p dl; gh release download fr1214 -D dl -R $GITHUB_REPOSITORY -p ck_frank.tgz -p tracks.json
+          tar xzf dl/ck_frank.tgz
+          python3 - <<'PY'
+          import json
+          T=json.load(open('dl/tracks.json')); ids='${{ inputs.ids }}'.strip()
+          if ids: T=[d for d in T if d['id'] in ids.split(',')]
+          # 按帧数贪心分配到 n 个 job
+          n=int('${{ inputs.n }}'); k=int('${{ matrix.k }}'); L=[0]*n; mine=[]
+          for d in sorted(T,key=lambda d:-(d['t'][1]-d['t'][0])*d.get('dens',1)):
+              j=L.index(min(L)); L[j]+=(d['t'][1]-d['t'][0])*d.get('dens',1)
+              if j==k: mine.append(d['id'])
+          open('ids.txt','w').write(','.join(mine)); print(mine)
+          PY
+          I=$(cat ids.txt); mkdir -p pub; if [ -n "$I" ]; then python3 tools/gen_h3.py ck80/charkit dl/tracks.json 0 pub "$I" | tail -3; fi
+          tar cf part.tar -C pub . ; ls -la part.tar
+      - uses: actions/upload-artifact@v4
+        with: {name: 'p${{ matrix.k }}', path: part.tar, retention-days: 3}
+  merge:
+    needs: gen
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: parts, pattern: 'p*'}
+      - run: |
+          mkdir -p pub; for f in parts/*/part.tar; do tar xf $f -C pub; done
+          ls pub/seq | wc -l; ls pub/tracks | wc -l; du -sh pub
+          tar cf ${{ inputs.out }} -C pub .
+          gh release upload fr1214 ${{ inputs.out }} -R $GITHUB_REPOSITORY --clobber
