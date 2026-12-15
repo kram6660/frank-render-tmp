@@ -88,8 +88,8 @@ jobs:
         if: ${{ inputs.qa == '1' }}
         continue-on-error: true
         run: |
-          F=${{ inputs.film }}; pip install -q numpy opencv-python-headless pillow
-          mkdir -p dl q; gh release download "${{ inputs.tag }}" -D dl -R "$GITHUB_REPOSITORY" -p "${{ inputs.src }}"; tar xzf "dl/${{ inputs.src }}" -C q
+          F=${{ inputs.film }}; python3 -m pip install -q --break-system-packages numpy opencv-python-headless pillow || python3 -m pip install -q numpy opencv-python-headless pillow
+          mkdir -p dl q gate; gh release download "${{ inputs.tag }}" -D dl -R "$GITHUB_REPOSITORY" -p "${{ inputs.src }}"; tar xzf "dl/${{ inputs.src }}" -C q
           python3 q/tools/qa_gate.py ${F}_video.mp4 --shots q/qa/shots.json --meta q/qa/meta.json --out gate | tee gate/summary.txt; rc=${PIPESTATUS[0]}
           cp gate/gate.json ${F}_gate.json; cp gate/contact.jpg ${F}_contact.jpg
           { echo '### shot-variety QA gate'; echo '```'; tail -5 gate/summary.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
