@@ -14,6 +14,7 @@ on:
       qa: {description: 'run shot-variety QA gate after concat (1/0)', default: '1'}
       base_run: {description: 'patch mode: take chunk artifacts from this run id', default: ''}
       drop: {description: 'patch mode: base chunk names to drop', default: ''}
+      seqs: {description: 'charkit seq tar assets (space sep, later overrides)', default: ''}
 permissions:
   contents: write
 jobs:
@@ -50,6 +51,8 @@ jobs:
         run: |
           mkdir -p dl public; gh release download "${{ inputs.tag }}" -D dl -R "$GITHUB_REPOSITORY" -p "${{ inputs.src }}"
           rm -rf src; tar xzf "dl/${{ inputs.src }}"; ls src
+          for q in ${{ inputs.seqs }}; do gh release download "${{ inputs.tag }}" -R "$GITHUB_REPOSITORY" -p "$q" -O - | tar xf - -C public; done
+          ls public; ls public/seq 2>/dev/null | wc -l; du -sh public
       - name: render
         run: |
           mkdir -p out; C=$(nproc); T0=$(date +%s); ok=0
