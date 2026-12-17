@@ -1,0 +1,100 @@
+name: xs-render
+on:
+  workflow_dispatch:
+    inputs:
+      film: {default: 'XS'}
+      comp: {default: 'XS'}
+      tag: {default: 'xs1217'}
+      src: {description: 'source tarball asset', default: 'wsrc.tgz'}
+      scale: {description: 'render scale (0.5 = 540p preview)', default: '1'}
+      end: {default: '3794'}
+      chunk: {default: '190'}
+      ranges: {description: 'explicit ranges a-b,c-d (overrides)', default: ''}
+      extra: {default: '--crf=16'}
+      qa: {description: 'run shot-variety QA gate after concat (1/0)', default: '1'}
+      base_run: {description: 'patch mode: take chunk artifacts from this run id', default: ''}
+      drop: {description: 'patch mode: base chunk names to drop', default: ''}
+      seqs: {description: 'charkit seq tar assets (space sep, later overrides)', default: ''}
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {matrix: '${{ steps.p.outputs.matrix }}'}
+    steps:
+      - id: p
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json
+          r="${{ inputs.ranges }}".strip()
+          if r: rs=[tuple(map(int,x.split('-'))) for x in r.split(',') if x]
+          else:
+              e,c=int("${{ inputs.end }}"),int("${{ inputs.chunk }}"); rs=[(a,min(e,a+c-1)) for a in range(0,e+1,c)]
+          print("matrix="+json.dumps({"include":[{"a":a,"b":b,"name":f"c{a:05d}"} for a,b in rs]}))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: {fail-fast: false, max-parallel: 20, matrix: '${{ fromJson(needs.plan.outputs.matrix) }}'}
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - name: deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk ffmpeg libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64 >/dev/null || true
+          npm ci --no-audit --no-fund
+      - name: assets
+        run: |
+          mkdir -p dl public; gh release download "${{ inputs.tag }}" -D dl -R "$GITHUB_REPOSITORY" -p "${{ inputs.src }}"
+          rm -rf src; tar xzf "dl/${{ inputs.src }}"; ls src
+          for q in ${{ inputs.seqs }}; do gh release download "${{ inputs.tag }}" -R "$GITHUB_REPOSITORY" -p "$q" -O - | tar xf - -C public; done
+          ls public; ls public/seq 2>/dev/null | wc -l; du -sh public
+      - name: render
+        run: |
+          mkdir -p out; C=$(nproc); T0=$(date +%s); ok=0
+          for i in 1 2 3; do
+            npx remotion render src/index.ts ${{ inputs.comp }} out/${{ matrix.name }}.mp4 --frames=${{ matrix.a }}-${{ matrix.b }} --scale=${{ inputs.scale }} --muted --gl=swangle --concurrency=$C --timeout=600000 --log=error ${{ inputs.extra }} && { ok=1; break; }
+            echo "attempt $i failed"
+          done
+          T1=$(date +%s); echo "${{ matrix.name }} secs=$((T1-T0)) ok=$ok" | tee out/${{ matrix.name }}.time
+          [ $ok = 1 ]
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 out/${{ matrix.name }}.mp4 | tee -a out/${{ matrix.name }}.time
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: '${{ matrix.name }}', path: out/, retention-days: 7}
+  concat:
+    needs: render
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - name: base chunks
+        if: ${{ inputs.base_run != '' }}
+        run: |
+          mkdir -p parts; gh run download ${{ inputs.base_run }} -R $GITHUB_REPOSITORY -p 'c*' -D base
+          cp base/*/* parts/; for d in ${{ inputs.drop }}; do rm -f parts/$d.mp4 parts/$d.time; done; ls parts
+      - uses: actions/download-artifact@v4
+        with: {path: parts, pattern: 'c*', merge-multiple: true}
+      - name: concat
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null || true
+          F=${{ inputs.film }}; cd parts; cat *.time
+          ls c*.mp4 | sort | sed "s/^/file '/;s/$/'/" > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -c copy -movflags +faststart ../${F}_video.mp4
+          cd ..; ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames,width,height,r_frame_rate -of default=nw=1 ${F}_video.mp4 | tee ${F}_info.txt
+          md5sum ${F}_video.mp4 | tee -a ${F}_info.txt
+          gh release upload "${{ inputs.tag }}" ${F}_video.mp4 ${F}_info.txt -R "$GITHUB_REPOSITORY" --clobber
+      - name: shot-variety QA gate
+        if: ${{ inputs.qa == '1' }}
+        continue-on-error: true
+        run: |
+          F=${{ inputs.film }}; python3 -m pip install -q --break-system-packages numpy opencv-python-headless pillow || python3 -m pip install -q numpy opencv-python-headless pillow
+          mkdir -p dl q gate; gh release download "${{ inputs.tag }}" -D dl -R "$GITHUB_REPOSITORY" -p "${{ inputs.src }}"; tar xzf "dl/${{ inputs.src }}" -C q
+          python3 q/tools/qa_gate.py ${F}_video.mp4 --shots q/qa/shots.json --meta q/qa/meta.json --out gate | tee gate/summary.txt; rc=${PIPESTATUS[0]}
+          cp gate/gate.json ${F}_gate.json; cp gate/contact.jpg ${F}_contact.jpg
+          { echo '### shot-variety QA gate'; echo '```'; tail -5 gate/summary.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+          gh release upload "${{ inputs.tag }}" ${F}_gate.json ${F}_contact.jpg -R "$GITHUB_REPOSITORY" --clobber
+          exit $rc
