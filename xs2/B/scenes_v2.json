@@ -1,0 +1,18 @@
+{
+ "_doc": "星宿篇 v2 场景表：每景 far/mid/fg 三层视差 + atmo 天气/粒子层 + 光位。light=主光方向(屏幕：从哪边来, 仰角°), key/rim/amb 色, char_light=给 Blender 人物渲染的世界光向量(与布景一致), rim 只在轮廓内 source-atop ≤0.35。视差系数：far 0.15 / mid 0.45 / fg 1.25(前景虚化 blur 6px)。所有随机按全局帧号种子。",
+ "scenes": {
+  "heaven":    {"name": "云上天庭（白昼）", "far": "淡金天穹+远山宫阙剪影", "mid": "汉白玉宫阙、星盘广场", "fg": "近景云团+檐角风铃", "atmo": "流云缓移、金尘", "light": ["右上", 55], "key": "#fff4dc", "rim": "#ffe6a8", "amb": "#c9d6f0", "char_light": [0.45, -0.7, 0.55]},
+  "heaven_crack": {"name": "天庭崩裂（钩子）", "far": "暗金天穹裂纹透红", "mid": "宫阙倾塌", "fg": "碎玉飞石", "atmo": "裂光闪、碎屑下坠", "light": ["上逆光", 70], "key": "#ffd2a0", "rim": "#ff8a5a", "amb": "#5a4a6a", "char_light": [0.0, 0.6, 0.8]},
+  "cosmos":    {"name": "星海推演", "far": "深蓝星云", "mid": "星轨棋盘环", "fg": "近景星屑", "atmo": "星点闪烁、流星", "light": ["正前冷光", 20], "key": "#cfe0ff", "rim": "#7aa8ff", "amb": "#1c2a55", "char_light": [-0.2, -0.9, 0.35]},
+  "study":     {"name": "星宿书阁（算计）", "far": "书架墙+星图卷轴", "mid": "长案、烛台、棋盘", "fg": "垂帘、书卷边", "atmo": "烛火摇曳、浮尘", "light": ["左侧暖烛", 25], "key": "#ffd9a0", "rim": "#ffb870", "amb": "#3a3550", "char_light": [-0.8, -0.4, 0.35]},
+  "split":     {"name": "剥离分身（白虚空）", "far": "米白虚空渐变", "mid": "三道光柱", "fg": "飘散光屑", "atmo": "光屑上浮", "light": ["顶光", 80], "key": "#ffffff", "rim": "#bcd4ff", "amb": "#dfe4f0", "char_light": [0.0, -0.3, 0.95]},
+  "camp":      {"name": "兽人俘虏营（夜）", "far": "暗紫天+远营火", "mid": "木栅、帐篷、篝火", "fg": "近景栅栏柱、枯草", "atmo": "火星上飘、烟", "light": ["右下火光", 10], "key": "#ff9a4a", "rim": "#ffcf7a", "amb": "#2a1e30", "char_light": [0.7, -0.5, -0.1]},
+  "nightfire": {"name": "夜火屠营（恐怖）", "far": "血月黑云", "mid": "燃烧的营地", "fg": "近景火焰幕", "atmo": "大火星、灰烬、热浪扭曲", "light": ["下方火光", -10], "key": "#ff6a2a", "rim": "#ffb060", "amb": "#1a0c14", "char_light": [0.2, -0.6, -0.4]},
+  "darkplain": {"name": "荒原（兽人/幽魂）", "far": "铅灰天+远山", "mid": "枯原、残旗", "fg": "近景枯枝", "atmo": "风沙、磷火", "light": ["左上阴天", 40], "key": "#b8c0cc", "rim": "#8a9ab0", "amb": "#3a3e48", "char_light": [-0.5, -0.6, 0.6]},
+  "hall":      {"name": "天庭大殿（议事/元始）", "far": "殿顶藻井", "mid": "金柱、玉阶、宝座", "fg": "近景柱、帷幔", "atmo": "香烟、光束尘", "light": ["高窗斜光", 60], "key": "#fff0cc", "rim": "#ffd98a", "amb": "#4a4060", "char_light": [0.5, -0.5, 0.7]},
+  "eastsea":   {"name": "东海（恋人）", "far": "海天一线晚霞", "mid": "礁石、浪", "fg": "近景浪花", "atmo": "浪沫、海鸥剪影", "light": ["左后夕阳", 12], "key": "#ffc08a", "rim": "#ffd8b0", "amb": "#4a5a80", "char_light": [-0.6, 0.6, 0.3]},
+  "storm":     {"name": "以身合道（悲壮）", "far": "雷云漩涡", "mid": "天门/大阵", "fg": "飞散星光碎片", "atmo": "闪电、雨、星屑上升", "light": ["顶逆光", 75], "key": "#dfe8ff", "rim": "#9ac0ff", "amb": "#1a2040", "char_light": [0.0, 0.5, 0.85]},
+  "finale":    {"name": "有我在天庭无败（燃）", "far": "破晓金天", "mid": "天庭重立、万仙列阵", "fg": "近景旗幡", "atmo": "金光粒子、旗动", "light": ["身后日出逆光", 20], "key": "#ffe0a0", "rim": "#fff0c8", "amb": "#5a5070", "char_light": [0.2, 0.8, 0.4]}
+ },
+ "rules": ["同背景 ≤2 连（rules_v2.py 检查 shots.bg）", "道具与人物同画风：Blender 同一 toon 着色+Freestyle 线宽 2px 渲道具 PNG", "天气层与光位决定人物 char_light 渲染变体；rim 光只在轮廓内"]
+}
