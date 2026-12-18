@@ -43,6 +43,7 @@ LS.select_silhouette = LS.select_border = LS.select_crease = True
 LS.select_by_collection = True
 NOFS = bpy.data.collections.new('nofs'); S.collection.children.link(NOFS)
 LS.collection = NOFS; LS.collection_negation = 'EXCLUSIVE'
+LS.linestyle = LS.linestyle or bpy.data.linestyles.new('ls')
 LS.linestyle.color = hx('#262a40')[:3]; LS.linestyle.thickness = 2.0
 LS.linestyle.thickness_position = 'INSIDE'
 
