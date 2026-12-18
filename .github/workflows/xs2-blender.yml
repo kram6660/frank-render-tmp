@@ -1,0 +1,49 @@
+name: xs2-blender
+on:
+  workflow_dispatch:
+    inputs:
+      chars: {default: 'xingsu'}
+      items: {default: 'front,q34,side,q34b,back,cast,walk,point,kneel,e_calm,e_smile,e_angry,e_shock'}
+      tag: {default: 'xs2'}
+      out: {default: 'xs2_turn'}
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {matrix: '${{ steps.p.outputs.matrix }}'}
+    steps:
+      - id: p
+        run: python3 -c "import json;C='${{ inputs.chars }}'.split(',');I='${{ inputs.items }}'.split(',');print('matrix='+json.dumps({'include':[{'c':c,'i':i} for c in C for i in I]}))" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: {fail-fast: false, max-parallel: 20, matrix: '${{ fromJson(needs.plan.outputs.matrix) }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: {path: bl, key: blender-4.2.5}
+      - run: |
+          if [ ! -x bl/blender ]; then mkdir -p bl; curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz | tar xJ -C bl --strip-components=1; fi
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 >/dev/null 2>&1 || true
+          mkdir -p out; T0=$(date +%s)
+          bl/blender -b -P xs2/xs_char.py -- --char ${{ matrix.c }} --item ${{ matrix.i }} --out out 2>&1 | grep -v "^Fra:" | tail -25
+          echo secs=$(( $(date +%s)-T0 )); ls -la out
+      - uses: actions/upload-artifact@v4
+        with: {name: 'r_${{ matrix.c }}_${{ matrix.i }}', path: out/, retention-days: 5}
+  compose:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: png, pattern: 'r_*', merge-multiple: true}
+      - run: |
+          sudo apt-get install -y -qq fonts-noto-cjk >/dev/null 2>&1 || true; pip install -q pillow
+          ls png; gh release view ${{ inputs.tag }} -R $GITHUB_REPOSITORY >/dev/null 2>&1 || gh release create ${{ inputs.tag }} -R $GITHUB_REPOSITORY -t ${{ inputs.tag }} -n 'xingsu v2'
+          for c in $(echo ${{ inputs.chars }} | tr , ' '); do python3 xs2/compose.py png ${{ inputs.out }}_$c.jpg $c; done
+          tar cf ${{ inputs.out }}_png.tar -C png .
+          gh release upload ${{ inputs.tag }} ${{ inputs.out }}_*.jpg ${{ inputs.out }}_png.tar -R $GITHUB_REPOSITORY --clobber
