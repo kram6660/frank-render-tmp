@@ -25,11 +25,12 @@ jobs:
       - uses: actions/cache@v4
         with: {path: bl, key: blender-4.2.5}
       - run: |
-          if [ ! -x bl/blender ]; then mkdir -p bl; curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz | tar xJ -C bl --strip-components=1; fi
+          set -o pipefail
+          for k in 1 2 3 4; do [ -x bl/blender ] && break; rm -rf bl; mkdir -p bl; curl -sfL --retry 3 -o bl.txz https://download.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz && tar xJf bl.txz -C bl --strip-components=1; rm -f bl.txz; done
           sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 >/dev/null 2>&1 || true
           mkdir -p out; T0=$(date +%s)
           bl/blender -b -P xs2/xs_char.py -- --char ${{ matrix.c }} --item ${{ matrix.i }} --out out 2>&1 | grep -v "^Fra:" | tail -25
-          echo secs=$(( $(date +%s)-T0 )); ls -la out
+          echo secs=$(( $(date +%s)-T0 )); ls -la out; ls out/*.png
       - uses: actions/upload-artifact@v4
         with: {name: 'r_${{ matrix.c }}_${{ matrix.i }}', path: out/, retention-days: 5}
   compose:
