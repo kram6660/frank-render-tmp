@@ -1,0 +1,21 @@
+name: xs2-tools
+on:
+  workflow_dispatch:
+    inputs:
+      cmd: {default: 'python3 xs2/beatgrid.py dl/ref_full.mp3 --out beatgrid.json'}
+      get: {description: 'release asset patterns (space sep)', default: 'ref_full.mp3'}
+      put: {description: 'files to upload', default: 'beatgrid.json'}
+      tag: {default: 'xs2'}
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q librosa numpy scipy opencv-python-headless pillow soundfile
+          mkdir -p dl; for p in ${{ inputs.get }}; do gh release download ${{ inputs.tag }} -D dl -R $GITHUB_REPOSITORY -p "$p"; done
+          ${{ inputs.cmd }}
+          gh release upload ${{ inputs.tag }} ${{ inputs.put }} -R $GITHUB_REPOSITORY --clobber
