@@ -461,7 +461,7 @@ def sc_heaven():
     cyl('hvbellr', (x - 1.1, y - 0.2, 6.9), (x, y - 0.2, 8.2), 0.04, 0.04, toon('bronze', '#8a8a5a'), seg=6)
 
 def sc_tower():
-    camera((0, -16, 1.4), (1.0, 20, 10.0), lens=24)
+    camera((0, -18, 1.4), (1.0, 20, 13.5), lens=22)
     layer('far')
     mcl = toon('cl_tw', '#5a6aa8', hi='#9aaad8', nz=0.2, nsc=0.03, thr=0.55, hthr=0.86)
     for k in range(10):
