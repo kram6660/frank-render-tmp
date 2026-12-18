@@ -1,0 +1,182 @@
+{
+ "battlefield": {
+  "name": "人兽战场·夜火",
+  "char_light": [
+   0.892,
+   -0.416,
+   0.178
+  ],
+  "light_txt": "右侧低位火光（暖）",
+  "key": "#ff9a52",
+  "rim": "#ffc27a",
+  "amb": "#3a2440",
+  "fog": "#4a2a3a",
+  "line": "#1a1020",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ },
+ "camp": {
+  "name": "兽人俘虏营·夜原",
+  "char_light": [
+   0.816,
+   -0.565,
+   0.125
+  ],
+  "light_txt": "右前低位篝火（暖）+ 冷月顶光",
+  "key": "#ffa060",
+  "rim": "#ffd08a",
+  "amb": "#2e2a52",
+  "fog": "#2a2c55",
+  "line": "#141428",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ },
+ "lecture": {
+  "name": "古风讲堂",
+  "char_light": [
+   -0.717,
+   -0.41,
+   0.564
+  ],
+  "light_txt": "左侧窗日光（暖白）",
+  "key": "#fff0d0",
+  "rim": "#ffe0a0",
+  "amb": "#7a6a6a",
+  "fog": "#e8d8c0",
+  "line": "#3a2418",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ },
+ "eastsea": {
+  "name": "东海落日",
+  "char_light": [
+   0.164,
+   0.93,
+   0.328
+  ],
+  "light_txt": "正后方夕阳逆光（橙）",
+  "key": "#ffb070",
+  "rim": "#ffd8a8",
+  "amb": "#5a4a80",
+  "fog": "#f0a080",
+  "line": "#3a2440",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ },
+ "heaven": {
+  "name": "天庭大殿·云上天庭",
+  "char_light": [
+   0.496,
+   -0.447,
+   0.744
+  ],
+  "light_txt": "右上高位日光（金白）",
+  "key": "#fff4dc",
+  "rim": "#ffe6a8",
+  "amb": "#9aa6d0",
+  "fog": "#e8ecff",
+  "line": "#3a3a5a",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ },
+ "tower": {
+  "name": "监天塔",
+  "char_light": [
+   -0.591,
+   0.484,
+   0.645
+  ],
+  "light_txt": "左后月光（冷）+ 塔顶星光",
+  "key": "#cfe0ff",
+  "rim": "#9ac0ff",
+  "amb": "#2a3266",
+  "fog": "#2a3a70",
+  "line": "#10142e",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ },
+ "chess": {
+  "name": "星盘棋局",
+  "char_light": [
+   0.0,
+   -0.301,
+   0.954
+  ],
+  "light_txt": "正顶星光（冷）+ 盘面自发光",
+  "key": "#d8e6ff",
+  "rim": "#8ab4ff",
+  "amb": "#2a2a6a",
+  "fog": "#1c2258",
+  "line": "#0e1030",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ },
+ "lake": {
+  "name": "忘道湖",
+  "char_light": [
+   -0.406,
+   0.304,
+   0.862
+  ],
+  "light_txt": "左后高位薄雾天光（冷白）",
+  "key": "#e4ecf4",
+  "rim": "#c8dcf0",
+  "amb": "#7a8aa8",
+  "fog": "#c8d4e4",
+  "line": "#2a3448",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ },
+ "pavilion": {
+  "name": "一缺抱憾亭",
+  "char_light": [
+   0.867,
+   0.248,
+   0.433
+  ],
+  "light_txt": "右侧斜阳（橙）",
+  "key": "#ffc890",
+  "rim": "#ffe0b0",
+  "amb": "#6a5a7a",
+  "fog": "#e0b0a0",
+  "line": "#2a1c28",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ },
+ "formation": {
+  "name": "九九连环不绝阵",
+  "char_light": [
+   0.0,
+   0.217,
+   -0.976
+  ],
+  "light_txt": "阵盘底光（青金，自下而上）",
+  "key": "#a8f0ff",
+  "rim": "#ffe08a",
+  "amb": "#1e2a4a",
+  "fog": "#1a2a48",
+  "line": "#0a1020",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ },
+ "cave": {
+  "name": "疯魔窟·元境",
+  "char_light": [
+   -0.442,
+   0.568,
+   0.694
+  ],
+  "light_txt": "左后上方磷火/洞口冷光（青绿）",
+  "key": "#9affd8",
+  "rim": "#b0ffe0",
+  "amb": "#6a5a8a",
+  "fog": "#2a1a40",
+  "line": "#0c0614",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ },
+ "heavendao": {
+  "name": "星空天道",
+  "char_light": [
+   0.0,
+   0.707,
+   0.707
+  ],
+  "light_txt": "正后方银河逆光（白金）",
+  "key": "#f0f0ff",
+  "rim": "#ffe8b0",
+  "amb": "#2a2060",
+  "fog": "#2a2468",
+  "line": "#0a0a24",
+  "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+ }
+}
