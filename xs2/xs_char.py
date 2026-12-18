@@ -20,8 +20,8 @@ def hx(h):
 
 # ---------------- 角色配色 ----------------
 CHARS = {
- 'xingsu': dict(skin=('#fff0e6', '#f0c4b4'), robe=('#f6f8fd', '#c3cbe4', '#ffffff'), trim=('#3c5cb8', '#263c80'),
-               lining=('#d9e4ff', '#9fb2e0'), hair=('#22273a', '#10131f', '#4a5578'), iris='#4a6ab8', iris2='#22346e',
+ 'xingsu': dict(skin=('#fff1e8', '#f4d0c4'), robe=('#f7f9fd', '#d3d9ec', '#ffffff'), trim=('#3c5cb8', '#263c80'),
+               lining=('#d9e4ff', '#9fb2e0'), hair=('#2b3249', '#1b2033', '#5b6890'), iris='#4a6ab8', iris2='#22346e',
                sash=('#3c5cb8', '#263c80'), pibo=('#bcd4ff', '#8aa6e0'), crown=('#e8eefc', '#9aa8c8'), gem='#5a8aff',
                shoe=('#3c5cb8', '#263c80'), lips='#c9645a', blush='#ffcfc8'),
 }
@@ -86,7 +86,7 @@ def flat(name, color):
 M_SKIN = lambda: toon('skin', C['skin'][0], C['skin'][1], thr=0.36)
 M_ROBE = lambda: toon('robe', C['robe'][0], C['robe'][1], C['robe'][2], lining=C['lining'], thr=0.40, hthr=0.9)
 M_TRIM = lambda: toon('trim', C['trim'][0], C['trim'][1], lining=C['trim'])
-M_HAIR = lambda: toon('hair', C['hair'][0], C['hair'][1], C['hair'][2], thr=0.40, hthr=0.82)
+M_HAIR = lambda: toon('hair', C['hair'][0], C['hair'][1], C['hair'][2], thr=0.36, hthr=0.78)
 M_SASH = lambda: toon('sash', C['sash'][0], C['sash'][1])
 M_PIBO = lambda: toon('pibo', C['pibo'][0], C['pibo'][1], lining=(C['pibo'][1], C['pibo'][1]))
 M_CROWN = lambda: toon('crown', C['crown'][0], C['crown'][1], '#ffffff', thr=0.35, hthr=0.8)
@@ -97,6 +97,8 @@ def mkobj(name, verts, faces, mat, smooth=True, subsurf=0, nofs=False, coll=None
     ob = bpy.data.objects.new(name, me)
     (NOFS if nofs else (coll or S.collection)).objects.link(ob)
     if mat: me.materials.append(mat)
+    if not nofs and len(faces) > 3:
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     if smooth:
         for p in me.polygons: p.use_smooth = True
     if subsurf:
@@ -288,7 +290,7 @@ def skirt(J):
         pts = [q for q in samp if q.z >= z - 0.03] or [pel]
         xs = [q.dot(side) for q in pts]; ys = [q.dot(fwd) for q in pts]
         cx = (max(xs) + min(xs)) / 2; cy = (max(ys) + min(ys)) / 2
-        m = 0.05 + 0.10 * t ** 1.2
+        m = 0.05 + 0.10 * t ** 1.2 + (0.14 * max(0, (0.25 - z) / 0.25) ** 2 if pel.z < 0.7 else 0)
         ex = (max(xs) - min(xs)) / 2 + m; ey = (max(ys) - min(ys)) / 2 + m * 0.85
         ex = max(ex, ex_prev[0] * 0.995); ey = max(ey, ex_prev[1] * 0.99); ex_prev = (ex, ey)
         if prev:
@@ -328,7 +330,7 @@ def arm(J, s, P):
         gd = gp.normalized() if m > 1e-3 else Vector((0, 0, 0))
         r = 0.05 + 0.035 * t
         bag = drape * (max(0, (t - 0.25) / 0.75) ** 1.4) * m
-        bell = drape * 0.45 * (1 - m) * t ** 1.5
+        bell = drape * 0.36 * (1 - m) * t ** 1.6
         u, v = frame(tg)
         rr = []
         for j in range(24):
@@ -351,13 +353,16 @@ def hand(J, s, kind):
     palm_c = wr + hd * 0.045
     if kind == 'fist':
         ellipsoid('hand' + s, palm_c, Mf, 0.03, 0.026, 0.038, M_SKIN()); return
-    ellipsoid('hand' + s, palm_c, Mf, 0.032, 0.014, 0.045, M_SKIN())
+    ellipsoid('hand' + s, palm_c, Mf, 0.036, 0.016, 0.05, M_SKIN())
     thumb_b = wr + hd * 0.02 + Mf @ Vector((-sg * 0.025, -0.01, 0))
     tube('thumb' + s, [thumb_b, thumb_b + Mf @ Vector((-sg * 0.018, -0.022, -0.03))], [0.009, 0.007], M_SKIN(), n=10)
     if kind == 'point':
         b = palm_c + hd * 0.035 + Mf @ Vector((-sg * 0.012, 0, 0))
         tube('index' + s, [b, b + hd * 0.06], [0.0075, 0.006], M_SKIN(), n=10)
-    elif kind in ('open', 'cast'):
+    elif kind == 'open':
+        b = palm_c + hd * 0.03
+        ellipsoid('fingers' + s, b + hd * 0.03, Mf, 0.031, 0.011, 0.038, M_SKIN())
+    elif kind == 'cast':
         for k in range(4):
             x = (-sg) * (0.018 - k * 0.012); b = palm_c + hd * 0.035 + Mf @ Vector((x, 0, 0))
             spread = Mf @ Vector((x * 0.6, -0.012 if kind == 'cast' else 0.006, 0))
@@ -495,11 +500,11 @@ def hair(J, bvh, W):
         F2.append(f)
     mkobj('hcap', [W(v) for v in V2], F2, M_HAIR(), subsurf=0)
     # 刘海：8 缕
-    for k, (az, tip_el, w) in enumerate([(-62, -10, 0.030), (-44, 8, 0.034), (-26, 14, 0.036), (-9, 18, 0.034),
-                                          (8, 16, 0.034), (25, 12, 0.036), (43, 6, 0.034), (61, -12, 0.030)]):
-        pts = [sph(az * 0.4, 75, 1.06), sph(az * 0.75, 52, 1.12), sph(az * 0.95, 32, 1.13), sph(az, tip_el, 1.11)]
+    for k, (az, tip_el, w) in enumerate([(-66, -14, 0.046), (-48, 4, 0.050), (-31, 16, 0.052), (-15, 9, 0.050), (0, 20, 0.046),
+                                          (14, 11, 0.050), (30, 17, 0.052), (47, 3, 0.050), (65, -16, 0.046)]):
+        pts = [sph(az * 0.4, 75, 1.06), sph(az * 0.75, 52, 1.12), sph(az * 0.95, 32, 1.12), sph(az * 0.97, tip_el, 1.07)]
         path = [W(p) for p in catmull(pts, 4)]
-        ribbon('bang%d' % k, path, lambda u, w=w: w * (1 - u ** 1.6) + 0.002, M_HAIR(),
+        ribbon('bang%d' % k, path, lambda u, w=w: w * (1 - u ** 2.2) + 0.002, M_HAIR(),
                lambda q, t, u: (q - W(Vector((0, 0, 0)))).normalized().cross(t).normalized(), thick=0.006)
     # 鬓边长发两缕
     for sg in (1, -1):
@@ -512,10 +517,10 @@ def hair(J, bvh, W):
     spine = [Vector((0, 0.06, 0.02)), Vector((0, 0.10, -0.08)), Vector((0, 0.115, -0.22)), Vector((0, 0.12, -0.40)), Vector((0, 0.11, -0.58)), Vector((0, 0.10, -0.72))]
     sp = catmull(spine, 4)
     for i, c in enumerate(sp):
-        u = i / (len(sp) - 1); wx = 0.095 + 0.03 * math.sin(math.pi * min(1, u * 1.6)) - 0.08 * u ** 3; wy = 0.04 * (1 - u) + 0.012
+        u = i / (len(sp) - 1); wx = 0.085 + 0.02 * math.sin(math.pi * min(1, u * 1.6)) - 0.075 * u ** 2.5; wy = 0.035 * (1 - u) + 0.012
         rr = []
         for j in range(24):
-            th = 2 * math.pi * j / 24; wav = 1 + 0.05 * u * math.sin(5 * th)
+            th = 2 * math.pi * j / 24; wav = 1 + (0.04 + 0.10 * u) * abs(math.sin(3 * th))
             rr.append(W(c + Vector((math.cos(th) * wx * wav, math.sin(th) * wy, 0))))
         rings.append(rr)
     loft('backhair', rings, M_HAIR(), cap_end=True, subsurf=1)
@@ -544,8 +549,7 @@ def hair(J, bvh, W):
     # 星坠流苏
     for sg in (1, -1):
         a = Vector((sg * 0.062, 0.0, 0.16)); pts = [a, a + Vector((sg * 0.01, -0.005, -0.05)), a + Vector((sg * 0.012, -0.005, -0.10))]
-        tube('tas%d' % sg, [W(p) for p in pts], [0.0025] * 3, M_CROWN(), n=6)
-        ellipsoid('tg%d' % sg, W(pts[-1] + Vector((0, 0, -0.008))), Mh, 0.007, 0.004, 0.009, toon('gem', C['gem'], '#2a4aa8', '#e0ecff'))
+        ellipsoid('tg%d' % sg, W(a + Vector((sg * 0.004, 0.0, -0.012))), Mh, 0.007, 0.005, 0.009, toon('gem', C['gem'], '#2a4aa8', '#e0ecff'))
 
 def pibo(J, P):
     """披帛：左垂端 → 左肘 → 背后肩胛 → 右肘 → 右垂端"""
@@ -555,13 +559,15 @@ def pibo(J, P):
         hang_from = el.lerp(wr, 0.35) + Mc @ Vector((sg * 0.03, 0.03, -0.03))
         end = hang_from + Vector((0, 0, -0.55)) + Mc @ Vector((sg * 0.08, 0.06, 0))
         end.z = max(end.z, 0.2)
-        seg = [end, hang_from.lerp(end, 0.55) + Mc @ Vector((sg * 0.02, 0, 0)), hang_from, sh.lerp(el, 0.55) + Mc @ Vector((sg * 0.05, 0.09, 0)), J['pelvis'] + Mc @ Vector((sg * 0.12, 0.14, 0.30))]
+        seg = [end, hang_from.lerp(end, 0.55) + Mc @ Vector((sg * 0.02, 0, 0)), hang_from, sh.lerp(el, 0.55) + Mc @ Vector((sg * 0.05, 0.09, 0)), J['pelvis'] + Mc @ Vector((sg * 0.13, 0.14, 0.27))]
         pts.append(seg if s == 'L' else seg[::-1])
-    path = catmull(pts[0] + pts[1], 6)
+    path = catmull(pts[0] + [J['pelvis'] + Mc @ Vector((0, 0.15, 0.17))] + pts[1], 6)
     ctr = J['pelvis'] + Mc @ Vector((0, 0.02, 0.3))
     def side(q, t, u):
-        rad = q - ctr; rad.z = 0
-        s = rad.normalized().cross(t) if rad.length > 1e-3 else Vector((1, 0, 0))
+        rad = q - ctr; rad.z = 0; rad = rad.normalized() if rad.length > 1e-3 else Vector((0, 1, 0))
+        fwd = Mc @ Vector((0, -1, 0)); wb = max(0.0, rad.dot(-fwd)) ** 0.7
+        nrm = (rad * wb + fwd * (1 - wb)).normalized()
+        s = t.cross(nrm)
         return s.normalized() if s.length > 1e-4 else Vector((1, 0, 0))
     ribbon('pibo', path, lambda u: 0.075 - 0.02 * abs(u - 0.5), M_PIBO(), side, thick=0.003)
 
