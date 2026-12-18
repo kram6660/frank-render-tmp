@@ -170,7 +170,7 @@ def prop_starshield():
 
 def prop_lifedeath_gate():
     camera((0, -16, 3.2), (0, 0, 3.4), lens=45)
-    ms = toon('ld_stone', '#7a7088', shade='#3a3448', hi='#b8b0c8', thr=0.45, hthr=0.88, nz=0.2, nsc=1.5)
+    ms = toon('ld_stone', '#7a7088', shade='#4a4458', hi='#a8a0b8', thr=0.45, hthr=0.9, nz=0.06, nsc=1.5)
     for s in (-1, 1):
         box('ld_pil%d' % s, (s * 3.0, 0, 3.0), (1.0, 1.0, 6.0), ms, bevel=0.06)
         box('ld_pb%d' % s, (s * 3.0, 0, 0.3), (1.5, 1.5, 0.6), ms, bevel=0.05)
@@ -205,7 +205,7 @@ def prop_talisman():
     for j in range(ny):
         for i in range(nx):
             a = j * (nx + 1) + i; f.append((a, a + 1, a + nx + 2, a + nx + 1))
-    mkobj('tl_paper', vs, f, toon('tl_paper', '#f4dc8a', shade='#d8b060', hi='#fff4c8', thr=0.4, hthr=0.9, nz=0.08, nsc=4), smooth=True, recalc=False)
+    mkobj('tl_paper', vs, f, toon('tl_paper', '#f4dc8a', shade='#e0bc6a', thr=0.25, hthr=1, nz=0.03, nsc=4), smooth=True, recalc=False)
     # 朱砂符文：马善政毛笔字体（OFL）竖排「敕令 / 画道 / 殺」+ 底部回旋笔；无字体时退回程序笔画
     mr = toon('tl_ink', '#d8282a', shade='#a01818', thr=0.3, hthr=1, glow=False)
     fp = os.path.join(_here, 'MaShanZheng-Regular.ttf')
@@ -215,7 +215,7 @@ def prop_talisman():
         for k, (ch, z, sz) in enumerate((('敕', 0.86, 0.3), ('令', 0.58, 0.3), ('画', 0.18, 0.5), ('道', -0.28, 0.5), ('殺', -0.78, 0.56))):
             cu = bpy.data.curves.new('tl_c%d' % k, 'FONT'); cu.body = ch; cu.font = fnt; cu.size = sz; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
             cu.materials.append(mr); ob = bpy.data.objects.new('tl_c%d' % k, cu); S.collection.objects.link(ob); tag(ob, nofs=True)
-            ob.location = (0.0, py(z) - 0.01, z); ob.rotation_euler = (D(90) - 0.25 * math.cos(z / H * 2.5 + 0.5), 0, 0)
+            ob.location = (-0.045, py(z) - 0.01, z); ob.rotation_euler = (D(90) - 0.25 * math.cos(z / H * 2.5 + 0.5), 0, 0)
     else:
         strokes = [[V((0, 0, 0.95)), V((0.02, 0, 0.5)), V((-0.03, 0, -0.2)), V((0.0, 0, -0.95))]]
         for si, st in enumerate(strokes):
