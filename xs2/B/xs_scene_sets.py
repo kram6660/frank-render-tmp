@@ -409,7 +409,14 @@ def sc_eastsea():
     for k, (x, y, s) in enumerate(((-14, 8, 3.2), (-10, 14, 2.0), (13, 10, 3.6), (19, 18, 2.6), (-24, 22, 3.0))):
         rock('esr%d' % k, (x, y, -1.2), s, toon('esrock', '#6a5a72', thr=0.5, hthr=0.9), seed=k + 3, rough=0.45)
     # 浪沫条
-    for k in range(6):
+    for k in range(5):  # 岸边浪沫：细弯白条
+        rr = random.Random(k + 20); x0 = rr.uniform(-26, 18); y0 = rr.uniform(0.5, 4); L_ = rr.uniform(4, 9); vs = []; f = []
+        for i in range(13):
+            u = i / 12; x = x0 + u * L_; y = y0 + 0.4 * math.sin(u * 6 + k); w_ = 0.12 * math.sin(math.pi * u)
+            vs += [V((x, y - w_, 0.03)), V((x, y + w_, 0.03))]
+        f = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(12)]
+        mkobj('esfoam%d' % k, vs, f, emis('foam', '#fff0e0'), nofs=True, recalc=False)
+    for k in range(0):
         rr = random.Random(k); x = rr.uniform(-30, 30); y = rr.uniform(0, 8)
         box('esfoam%d' % k, (x, y, 0.03), (rr.uniform(3, 8), 0.25, 0.05), emis('foam', '#fff0e0'), nofs=True)
     layer('fg')
@@ -423,7 +430,7 @@ def sc_eastsea():
 def sc_heaven():
     camera((0, -16, 2.6), (0, 24, 6.0), lens=26)
     layer('far')
-    mcl = toon('cl_hv', '#ffffff', hi='#ffffff', nz=0.2, nsc=0.03, thr=0.42, hthr=0.82)
+    mcl = toon('cl_hv', '#ffffff', shade='#c8cef0', hi='#fffbea', nz=0.2, nsc=0.03, thr=0.5, hthr=0.8)
     for k in range(16):
         rr = random.Random(k + 100); x = -260 + k * 34 + rr.uniform(-10, 10); y = rr.uniform(90, 260)
         cloud('hvsea%d' % k, (x, y, -6 + rr.uniform(-2, 4)), rr.uniform(16, 28), mcl, seed=k, n=8, flat=0.32)
@@ -571,7 +578,7 @@ def sc_pavilion():
     layer('mid')
     grid('pvhill', -60, 60, -12, 80, 50, 40, lambda x, y: 3.2 * math.exp(-((x - 2) ** 2) / 260 - ((y - 18) ** 2) / 220) + 0.3 * noise.noise(V((x * 0.1, y * 0.1, 0))),
          toon('pvgr', '#a8945a', nz=0.25, nsc=0.12, thr=0.42, patch=('#d8a088', 0.08, 0.55)), nofs=True)
-    pavilion('pvpav', (2, 18, 2.9), 6, 3.0, 3.6, tile='#3a4058', pillar='#9a3428', base='#bcb4a8', missing=1)
+    pavilion('pvpav', (2, 18, 2.9), 6, 3.0, 3.6, tile='#3a4058', pillar='#9a3428', base='#bcb4a8', missing=5)
     # 石径
     for k in range(9):
         t = k / 8; x = 0.5 + 1.8 * math.sin(t * 2.4); y = -2 + t * 16
