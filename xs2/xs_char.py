@@ -21,8 +21,8 @@ def hx(h):
 # ---------------- 角色配色 ----------------
 CHARS = {
  'xingsu': dict(skin=('#fff1e8', '#f4d0c4'), robe=('#f7f9fd', '#d3d9ec', '#ffffff'), trim=('#3c5cb8', '#263c80'),
-               lining=('#d9e4ff', '#9fb2e0'), hair=('#2b3249', '#1b2033', '#5b6890'), iris='#4a6ab8', iris2='#22346e',
-               sash=('#3c5cb8', '#263c80'), pibo=('#bcd4ff', '#8aa6e0'), crown=('#e8eefc', '#9aa8c8'), gem='#5a8aff',
+               lining=('#d9e4ff', '#9fb2e0'), hair=('#2e3650', '#262d45', '#6a79a6'), iris='#4a6ab8', iris2='#22346e',
+               sash=('#3c5cb8', '#263c80'), pibo=('#c4dafc', '#9db4e4'), crown=('#e8eefc', '#9aa8c8'), gem='#5a8aff',
                shoe=('#3c5cb8', '#263c80'), lips='#c9645a', blush='#ffcfc8'),
 }
 C = CHARS[CHAR]
@@ -557,9 +557,9 @@ def pibo(J, P):
     for s, sg in (('L', 1), ('R', -1)):
         el = J['el' + s]; wr = J['wr' + s]; sh = J['sh' + s]
         hang_from = el.lerp(wr, 0.35) + Mc @ Vector((sg * 0.03, 0.03, -0.03))
-        end = hang_from + Vector((0, 0, -0.55)) + Mc @ Vector((sg * 0.08, 0.06, 0))
+        end = hang_from + Vector((0, 0, -0.58)) + Mc @ Vector((sg * 0.13, 0.08, 0))
         end.z = max(end.z, 0.2)
-        seg = [end, hang_from.lerp(end, 0.55) + Mc @ Vector((sg * 0.02, 0, 0)), hang_from, sh.lerp(el, 0.55) + Mc @ Vector((sg * 0.05, 0.09, 0)), J['pelvis'] + Mc @ Vector((sg * 0.13, 0.14, 0.27))]
+        seg = [end, hang_from.lerp(end, 0.5) + Mc @ Vector((-sg * 0.015, -0.02, 0)), hang_from, sh.lerp(el, 0.55) + Mc @ Vector((sg * 0.05, 0.09, 0)), J['pelvis'] + Mc @ Vector((sg * 0.13, 0.14, 0.27))]
         pts.append(seg if s == 'L' else seg[::-1])
     path = catmull(pts[0] + [J['pelvis'] + Mc @ Vector((0, 0.15, 0.17))] + pts[1], 6)
     ctr = J['pelvis'] + Mc @ Vector((0, 0.02, 0.3))
@@ -569,7 +569,7 @@ def pibo(J, P):
         nrm = (rad * wb + fwd * (1 - wb)).normalized()
         s = t.cross(nrm)
         return s.normalized() if s.length > 1e-4 else Vector((1, 0, 0))
-    ribbon('pibo', path, lambda u: 0.075 - 0.02 * abs(u - 0.5), M_PIBO(), side, thick=0.003)
+    ribbon('pibo', path, lambda u: 0.055 + 0.07 * (2 * abs(u - 0.5)) ** 3, M_PIBO(), side, thick=0.0018)
 
 def build(P, expr='calm'):
     J = fk(P); J['htwL'] = P.get('htwL', 0); J['htwR'] = P.get('htwR', 0)
