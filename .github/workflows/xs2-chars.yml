@@ -1,0 +1,54 @@
+name: xs2-chars
+on:
+  workflow_dispatch:
+    inputs:
+      chars: {default: 'xingsu:5,xingsu_kid:2,minghao:2,beast:2,yuxiu:1,fengya:1,shijie:1,yuanshi:1,qihai:1,juyang:1,fangyuan:1,lover:1,youhun:1'}
+      tag: {default: 'xs2'}
+      round: {default: 'r4'}
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {matrix: '${{ steps.p.outputs.matrix }}'}
+    steps:
+      - id: p
+        run: python3 -c "import json;C=[x.split(':') for x in '${{ inputs.chars }}'.split(',')];print('matrix='+json.dumps({'include':[{'c':c,'si':i,'sn':int(n)} for c,n in C for i in range(int(n))]}))" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: {fail-fast: false, max-parallel: 20, matrix: '${{ fromJson(needs.plan.outputs.matrix) }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: {path: bl, key: blender-4.2.5}
+      - run: |
+          set -o pipefail
+          for k in 1 2 3 4; do [ -x bl/blender ] && break; rm -rf bl; mkdir -p bl; curl -sfL --retry 3 -o bl.txz https://download.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz && tar xJf bl.txz -C bl --strip-components=1; rm -f bl.txz; done
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 >/dev/null 2>&1 || true
+          pip install -q numpy pillow
+          mkdir -p out; T0=$(date +%s)
+          bl/blender -b -P xs2/A/xs_char.py -- --char ${{ matrix.c }} --shard ${{ matrix.si }}/${{ matrix.sn }} --out out > log.txt 2>&1 || true
+          grep -E "Traceback|Error|line [0-9]+" log.txt | grep -v "Not freed" | head -30 || true
+          echo items=$(grep -c ^ITEM log.txt) secs=$(( $(date +%s)-T0 ))
+          python3 xs2/A/post.py out ${{ matrix.c }}
+          rm -rf out/raw; du -sh out
+      - uses: actions/upload-artifact@v4
+        with: {name: 'c_${{ matrix.c }}_${{ matrix.si }}', path: out/, retention-days: 5}
+  pack:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: all, pattern: 'c_*', merge-multiple: true}
+      - run: |
+          sudo apt-get install -y -qq fonts-noto-cjk >/dev/null 2>&1 || true; pip install -q numpy pillow
+          ls all; python3 xs2/A/sheets.py all pk ${{ inputs.round }} --tar
+          ls -la pk
+          gh release view ${{ inputs.tag }} -R $GITHUB_REPOSITORY >/dev/null 2>&1 || gh release create ${{ inputs.tag }} -R $GITHUB_REPOSITORY -t ${{ inputs.tag }} -n 'xingsu v2'
+          cd pk; for f in review_*.jpg cast_sheet.jpg manifest_all.json; do cp $f ${{ inputs.round }}_$f; done
+          gh release upload ${{ inputs.tag }} chars_*.tar ${{ inputs.round }}_*.jpg ${{ inputs.round }}_manifest_all.json manifest_all.json cast_sheet.jpg -R $GITHUB_REPOSITORY --clobber
