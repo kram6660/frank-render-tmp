@@ -18,7 +18,7 @@ rms = librosa.feature.rms(y=y, hop_length=256)[0]; rt = librosa.frames_to_time(n
 def e_at(t): i = np.searchsorted(rt, t); return float(oenv[min(i, len(oenv) - 1)])
 E = np.array([e_at(t) for t in grid]); bar_ph = int(np.argmax([E[p::4].mean() for p in range(4)]))
 # 静音段（rms < 8% 中位）
-q = rms < 0.08 * np.median(rms); sil = []; s0 = None
+q = rms < 0.2 * np.median(rms); sil = []; s0 = None
 for t, v in zip(rt, q):
     if v and s0 is None: s0 = t
     if not v and s0 is not None:
@@ -30,4 +30,14 @@ res = dict(src=src, dur=round(dur, 3), fps=fps, bpm_track=round(tempo, 3), bpm_g
            beats_f=[int(round(t * fps)) for t in grid], measured_s=[round(float(t), 4) for t in bt],
            downbeats_s=[round(float(t), 4) for t in grid[bar_ph::4]], strong_s=sorted(round(float(grid[i]), 3) for i in strong), silences=sil,
            grid_err_ms=round(float(np.median(np.abs(bt - (ph + np.round((bt - ph) / ibi2) * ibi2))) * 1000), 1))
+# 恒定网格误差大（变速/散板）→ 切点吸附改用实测拍点，并给分段 BPM
+if res['grid_err_ms'] > 30:
+    res['grid_mode'] = 'measured'; res['beats_s'] = res['measured_s']; res['beats_f'] = [int(round(t * fps)) for t in bt]
+    seg = []
+    for a in range(0, int(dur), 10):
+        m = [t for t in bt if a <= t < a + 10]
+        if len(m) > 3: seg.append([a, round(60 / float(np.median(np.diff(m))), 1)])
+    res['bpm_by_10s'] = seg
+else: res['grid_mode'] = 'constant'
+res['ibi'] = round(float(np.median(np.diff(res['beats_s']))), 5)
 json.dump(res, open(out, 'w'), indent=1); print({k: v for k, v in res.items() if k not in ('beats_s', 'beats_f', 'measured_s', 'downbeats_s')})
