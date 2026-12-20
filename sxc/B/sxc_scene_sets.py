@@ -653,7 +653,7 @@ def sc_shangcity():
     layer('far')
     mtn_layers('scm', [(700, 140, '#a8b4d8', 71, -900, 900), (480, 70, '#8a9ec0', 72, -700, 700)])
     water('scriver', (0, 125, -6), 400, 10, ['#8aa0c0', '#b8c8e0', '#e8f0ff', '#7a90b0'], lines_freq=0.6, wid=0.15)
-    box('scland', (0, 220, -6.5), (900, 180, 1.0), toon('scland', '#8aa070', nz=0.2, nsc=0.03, thr=0.42, hthr=1, patch=('#c8c0a0', 0.02, 0.56)), nofs=True)
+    box('scland', (0, 165, -6.5), (900, 300, 1.0), toon('scland', '#8aa070', nz=0.2, nsc=0.03, thr=0.42, hthr=1, patch=('#c8c0a0', 0.02, 0.56)), nofs=True)
     mwal = toon('scwall', '#c8bca8', nz=0.15, nsc=0.2, lines=('Z', 0.8, 0.05, 0.75))
     box('scwall', (0, 140, 0), (260, 6, 12), mwal)
     for k in range(64):
@@ -712,7 +712,7 @@ def sc_banquet():
         lantern('bqlanb%d' % x, (x, 17, 6.4), 0.6, cord=2.4)
     layer('mid')
     box('bqfloor', (0, 4, -0.1), (50, 32, 0.2), toon('bqfloor', '#6a2a1e', lines=('X', 1.0, 0.04, 0.75), nz=0.08, hthr=1), nofs=True)
-    box('bqcarpet', (0, 6, 0.01), (3.2, 20, 0.02), toon('bqcarpet', '#b8282a', nz=0.05), nofs=True)
+    box('bqcarpet', (0, 6, 0.01), (3.2, 20, 0.02), toon('bqcarpet', '#b8282a', nz=0.05, hthr=1), nofs=True)
     for sd in (-1, 1): box('bqcarpe%d' % sd, (sd * 1.65, 6, 0.02), (0.18, 20, 0.02), toon('bqgold', '#e0b048', thr=0.4), nofs=True)
     for sd in (-1, 1):
         for k in range(4):
@@ -810,7 +810,7 @@ def sc_lordhall():
     for k in range(10): box('lhbeam%d' % k, (0, -6 + k * 4, 13.5), (40, 0.5, 0.6), toon('lhbeam', '#2a5a5a', lines=('X', 1.5, 0.15, 0.5)))
     layer('mid')
     box('lhfloor', (0, 10, -0.1), (40, 50, 0.2), toon('lhfloor', '#a89070', lines=('X', 0.5, 0.04, 0.7), nz=0.1, hthr=1), nofs=True)
-    box('lhcarpet', (0, 12, 0.01), (3.6, 34, 0.02), toon('lhcarpet', '#9a2a22', lines=('Y', 1.2, 0.05, 0.6)), nofs=True)
+    box('lhcarpet', (0, 12, 0.01), (3.6, 34, 0.02), toon('lhcarpet', '#9a2a22', lines=('Y', 1.2, 0.05, 0.6), hthr=1), nofs=True)
     for sd in (-1, 1):
         for k in range(5):
             y = 2 + k * 6; x = sd * 6.5
@@ -1025,9 +1025,13 @@ def sc_maze():
     mwm = toon('mzwall', '#d08a80', hi='#ffd0c0', thr=0.46, hthr=0.86, nz=0.18, nsc=0.3, lines=('Z', 0.9, 0.05, 0.85))
     walls = [(-8, 11, 6, 0), (8.5, 9, 5, 0), (-10.5, 14, 6, 1), (10.5, 12, 6, 1), (-3, 18, 6, 0), (8, 20, 7, 0), (-12, 24, 8, 0), (2, 28, 10, 0), (13, 30, 6, 1), (-6, 34, 8, 1),
              (-16, 10, 10, 1), (16, 16, 10, 1), (-20, 30, 10, 0), (20, 34, 10, 0)]
+    mwm2 = toon('mzwall2', '#c07a78', hi='#f0c0b0', thr=0.46, hthr=0.88, nz=0.22, nsc=0.25)
+    mwm3 = toon('mzwall3', '#dca090', hi='#ffe0d0', thr=0.46, hthr=0.86, nz=0.22, nsc=0.25)
     for k, (x, y, L_, vert) in enumerate(walls):
-        box('mzw%d' % k, (x, y, 2.6), (L_, 1.6, 5.2) if not vert else (1.6, L_, 5.2), mwm, bevel=0.5)
-        for zz in (1.4, 3.6):
+        hh = (4.4, 6.2, 5.2, 7.0)[k % 4]; mm = (mwm2, mwm3, mwm2, mwm3)[k % 4]
+        box('mzw%d' % k, (x, y, hh / 2), (L_, 1.6, hh) if not vert else (1.6, L_, hh), mm, bevel=0.75)
+        sphere('mzwc%d' % k, (x, y, hh), 0.9, mm, sc=((L_ / 2 if not vert else 0.9), (0.9 if not vert else L_ / 2), 0.35), sub=2)
+        for zz in (1.4,):
             box('mzv%d_%.1f' % (k, zz), (x, y - (0.82 if not vert else 0), zz), (L_ * 0.9, 0.04, 0.08) if not vert else (0.04 + 1.64, L_ * 0.9, 0.08), emis('mzvein', '#ffd070'), nofs=True)
     # 拱门（中后）
     # 佛光莲纹（陆畏因）：地面金色莲花曼陀罗
@@ -1090,7 +1094,7 @@ def sc_bridal():
         shuangxi('brxs%d' % sd, (sd * 5.5, 7.3, 3.6), 0.9, toon('brxi2', '#e8b040', glow=False))
     layer('mid')
     box('brfloor', (0, 0, -0.1), (30, 20, 0.2), toon('brfloor', '#4a1a1a', lines=('X', 0.6, 0.04, 0.7)), nofs=True)
-    box('brrug', (0, 2.5, 0.01), (6, 4, 0.02), toon('brrug', '#a81c24', nz=0.05), nofs=True)
+    box('brrug', (0, 2.5, 0.01), (6, 4, 0.02), toon('brrug', '#a81c24', nz=0.05, hthr=1), nofs=True)
     # 婚床（右，大红帐）
     mwd = toon('brwood', '#5a1810'); mgold = toon('brgold', '#e0a838', thr=0.4)
     box('brbed', (6.2, 4.8, 0.5), (3.6, 2.4, 0.6), mwd); box('brquilt', (6.2, 4.8, 0.88), (3.4, 2.2, 0.2), toon('brquilt', '#d82830', lines=('X', 2.5, 0.08, 0.7)))
