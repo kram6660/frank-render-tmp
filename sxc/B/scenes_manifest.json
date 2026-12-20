@@ -1,0 +1,1675 @@
+{
+ "_doc": "商心慈篇 sxc 场景路产物清单（B 路）。release kram6660/frank-render-tmp tag sxc；每景一 tar；道具 scenes_props.tar。画风同星宿 v2 B：Blender 4.2.5 程序化建模 + Cycles 纯自发光 N·L 二/三阶色带 + Freestyle 描边，远景距离雾。scene key = D/asset_needs.json 的 key（无需改名）。",
+ "release": {
+  "repo": "kram6660/frank-render-tmp",
+  "tag": "sxc",
+  "workflow": ".github/workflows/sxc-scenes.yml",
+  "run_r1": "50630990318",
+  "run_r2": "50631624303"
+ },
+ "source": {
+  "blender": "sxc/B/sxc_scene.py + sxc_spec.py + sxc_scene_sets.py + sxc_scene_props.py（repo 同路径；沙箱 /workspace/work/sxc/B/，sets 由 sets_helpers/sets_new_helpers/sets_scenes_a|b|c.py 拼成）",
+  "remotion": [
+   "sxc/B/Atmo.tsx（天气/粒子层，确定性；新增 catkins/candle/bolts/incense/steam/beam）",
+   "sxc/B/SceneLayers.tsx（三层视差+天气层组件，同星宿 v2）"
+  ],
+  "review": "sxc/B/make_review.py（天气层用 atmo_preview/ 离线渲 globalFrame=150）",
+  "font": "MaShanZheng-Regular.ttf（OFL，repo 内）"
+ },
+ "determinism": "同星宿 v2：粒子位置 = globalFrame/fps 解析式，逐帧抖动 = rng(globalFrame, layerId, i)；必须传 globalFrame。bolts 只画闪电线 + 顶部 ≤0.22 柔光，不做全屏闪白（flash 规则）。",
+ "scenes": {
+  "zhangjia": {
+   "name": "张家宅院·阴雨",
+   "asset": "scenes_zhangjia.tar",
+   "rev": "r1",
+   "tar_layout": "zhangjia/far.jpg, zhangjia/mid.png(透明), zhangjia/fg.png(透明), zhangjia/light.json, zhangjia/comp.jpg",
+   "far": "scenes/zhangjia/far.jpg",
+   "mid": "scenes/zhangjia/mid.png",
+   "fg": "scenes/zhangjia/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -13.0,
+     1.8
+    ],
+    "lens": 28.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "张家宅院·阴雨",
+    "char_light": [
+     -0.503,
+     -0.503,
+     0.704
+    ],
+    "light_txt": "左上阴天散光（灰冷）",
+    "key": "#d4d8e0",
+    "rim": "#b8c0d0",
+    "amb": "#4a4e60",
+    "fog": "#8a909e",
+    "line": "#1e2230",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "mist",
+     "part": "back"
+    },
+    {
+     "kind": "rain",
+     "part": "back"
+    },
+    {
+     "kind": "leaves",
+     "part": "front"
+    }
+   ],
+   "content": "高墙夹逼的灰院：正屋+偏房+井+水缸+柴垛+晾衣+枯树；前景屋檐角/扫帚水桶。雨+雾+落叶。",
+   "builder": "sc_zhangyard",
+   "D_spec_char_light": [
+    -0.5,
+    -0.6,
+    0.6
+   ],
+   "D_shots": [
+    "S002",
+    "S009",
+    "S010",
+    "S013",
+    "S015",
+    "S016"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "caravan": {
+   "name": "商队山路·晴",
+   "asset": "scenes_caravan.tar",
+   "rev": "r1",
+   "tar_layout": "caravan/far.jpg, caravan/mid.png(透明), caravan/fg.png(透明), caravan/light.json, caravan/comp.jpg",
+   "far": "scenes/caravan/far.jpg",
+   "mid": "scenes/caravan/mid.png",
+   "fg": "scenes/caravan/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -14.0,
+     2.2
+    ],
+    "lens": 28.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "商队山路·晴",
+    "char_light": [
+     0.551,
+     -0.451,
+     0.702
+    ],
+    "light_txt": "右上日光（暖白）",
+    "key": "#fff4dc",
+    "rim": "#fff0c0",
+    "amb": "#7a88b0",
+    "fog": "#c8dcf0",
+    "line": "#2a3020",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "clouddrift",
+     "part": "back"
+    },
+    {
+     "kind": "gulls",
+     "part": "back"
+    },
+    {
+     "kind": "dust",
+     "part": "front"
+    }
+   ],
+   "content": "晴天山路：蜿蜒土路上三辆货车+「商」旗、松林、远山；前景松枝/石/野花。",
+   "builder": "sc_mtnroad",
+   "D_spec_char_light": [
+    0.5,
+    -0.7,
+    0.5
+   ],
+   "D_shots": [
+    "S018",
+    "S019",
+    "S022",
+    "S024",
+    "S027",
+    "S028",
+    "S033",
+    "S036",
+    "S037",
+    "S039"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "beastplain": {
+   "name": "兽潮荒原·黄尘",
+   "asset": "scenes_beastplain.tar",
+   "rev": "r1",
+   "tar_layout": "beastplain/far.jpg, beastplain/mid.png(透明), beastplain/fg.png(透明), beastplain/light.json, beastplain/comp.jpg",
+   "far": "scenes/beastplain/far.jpg",
+   "mid": "scenes/beastplain/mid.png",
+   "fg": "scenes/beastplain/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -14.0,
+     1.8
+    ],
+    "lens": 28.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "兽潮荒原·黄尘",
+    "char_light": [
+     0.339,
+     0.791,
+     0.509
+    ],
+    "light_txt": "正后偏右昏黄逆光",
+    "key": "#ffd49a",
+    "rim": "#ffe6b8",
+    "amb": "#7a5644",
+    "fog": "#d8a874",
+    "line": "#2a1a12",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "fog",
+     "part": "back"
+    },
+    {
+     "kind": "dust",
+     "part": "back"
+    },
+    {
+     "kind": "fog",
+     "part": "front"
+    }
+   ],
+   "content": "昏黄逆光荒原：尘墙前兽群剪影奔来、龟裂地、兽骨、翻倒货车；前景角骷髅/枯树。",
+   "builder": "sc_beastplain",
+   "D_spec_char_light": [
+    0.6,
+    -0.6,
+    0.5
+   ],
+   "D_shots": [
+    "S023",
+    "S030",
+    "S031",
+    "S040"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "firenight": {
+   "name": "夜·僵尸围攻火海",
+   "asset": "scenes_firenight.tar",
+   "rev": "r1",
+   "tar_layout": "firenight/far.jpg, firenight/mid.png(透明), firenight/fg.png(透明), firenight/light.json, firenight/comp.jpg",
+   "far": "scenes/firenight/far.jpg",
+   "mid": "scenes/firenight/mid.png",
+   "fg": "scenes/firenight/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -13.0,
+     1.9
+    ],
+    "lens": 28.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "夜·僵尸围攻火海",
+    "char_light": [
+     -0.588,
+     0.784,
+     0.196
+    ],
+    "light_txt": "左后低位大火逆光（橙红）+ 冷绿月",
+    "key": "#ff7a3a",
+    "rim": "#ffb070",
+    "amb": "#1e3038",
+    "fog": "#20343a",
+    "line": "#0a1214",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "smoke",
+     "part": "back"
+    },
+    {
+     "kind": "embers",
+     "part": "back"
+    },
+    {
+     "kind": "embers",
+     "part": "front"
+    }
+   ],
+   "content": "夜火海：黑松林剪影前火墙+僵尸剪影、翻倒燃烧货车、燃烧枯树、冷绿月；前景燃烧木箱/车轮。",
+   "builder": "sc_zombiefire",
+   "D_spec_char_light": [
+    0.2,
+    0.4,
+    0.8
+   ],
+   "D_shots": [
+    "S003",
+    "S021",
+    "S041",
+    "S042",
+    "S044",
+    "S045",
+    "S047",
+    "S048",
+    "S050",
+    "S084"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "shangcity": {
+   "name": "商家城远景·午后",
+   "asset": "scenes_shangcity.tar",
+   "rev": "r2",
+   "tar_layout": "shangcity/far.jpg, shangcity/mid.png(透明), shangcity/fg.png(透明), shangcity/light.json, shangcity/comp.jpg",
+   "far": "scenes/shangcity/far.jpg",
+   "mid": "scenes/shangcity/mid.png",
+   "fg": "scenes/shangcity/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -16.0,
+     8.0
+    ],
+    "lens": 30.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "商家城远景·午后",
+    "char_light": [
+     0.667,
+     -0.333,
+     0.667
+    ],
+    "light_txt": "右侧午后日光（暖金）",
+    "key": "#ffecc8",
+    "rim": "#ffe0a0",
+    "amb": "#7a7aa8",
+    "fog": "#e0e4f4",
+    "line": "#2a2430",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "clouddrift",
+     "part": "back"
+    },
+    {
+     "kind": "gulls",
+     "part": "back"
+    }
+   ],
+   "content": "山头俯瞰：护城河、长城墙+城门楼、城内殿宇+七层塔、城头「商」旗。",
+   "builder": "sc_shangcity",
+   "D_spec_char_light": [
+    0.5,
+    -0.7,
+    0.5
+   ],
+   "D_shots": [
+    "S051",
+    "S073",
+    "S076"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "banquet": {
+   "name": "商家家宴大厅",
+   "asset": "scenes_banquet.tar",
+   "rev": "r2",
+   "tar_layout": "banquet/far.jpg, banquet/mid.png(透明), banquet/fg.png(透明), banquet/light.json, banquet/comp.jpg",
+   "far": "scenes/banquet/far.jpg",
+   "mid": "scenes/banquet/mid.png",
+   "fg": "scenes/banquet/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -11.0,
+     1.8
+    ],
+    "lens": 26.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "商家家宴大厅",
+    "char_light": [
+     0.155,
+     -0.672,
+     0.724
+    ],
+    "light_txt": "前上灯笼暖光（红金）",
+    "key": "#ffd8a8",
+    "rim": "#ffb878",
+    "amb": "#5a2a2a",
+    "fog": "#5a2a24",
+    "line": "#2a0e0e",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "goldmotes",
+     "part": "back"
+    },
+    {
+     "kind": "candle",
+     "part": "back"
+    }
+   ],
+   "content": "朱漆宴厅：两列宴案、红灯笼、金屏风、「商」匾、主座台、红毯；前景柱+纱幔/酒樽果盘。",
+   "builder": "sc_banquet",
+   "D_spec_char_light": [
+    0.1,
+    -0.9,
+    0.4
+   ],
+   "D_shots": [
+    "S054",
+    "S055",
+    "S060",
+    "S061",
+    "S064",
+    "S065"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "auction": {
+   "name": "拍卖会场",
+   "asset": "scenes_auction.tar",
+   "rev": "r1",
+   "tar_layout": "auction/far.jpg, auction/mid.png(透明), auction/fg.png(透明), auction/light.json, auction/comp.jpg",
+   "far": "scenes/auction/far.jpg",
+   "mid": "scenes/auction/mid.png",
+   "fg": "scenes/auction/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -12.0,
+     3.2
+    ],
+    "lens": 26.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "拍卖会场",
+    "char_light": [
+     0.0,
+     -0.2,
+     0.98
+    ],
+    "light_txt": "正顶聚光（冷白）+ 台面紫金",
+    "key": "#f4ecff",
+    "rim": "#c8a8ff",
+    "amb": "#2e2448",
+    "fog": "#2a2040",
+    "line": "#0e0a1a",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "beam",
+     "part": "back"
+    },
+    {
+     "kind": "dust",
+     "part": "back"
+    }
+   ],
+   "content": "暗紫拍卖厅：两层包厢、圆台玉座光罩+顶聚光、弧形席位、「拍/卖」幡；前景椅背+帘/举牌「叁」。",
+   "builder": "sc_auction",
+   "D_spec_char_light": [
+    0.0,
+    -1.0,
+    0.3
+   ],
+   "D_shots": [
+    "S056",
+    "S057"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "lordhall": {
+   "name": "商家少主/族长大殿",
+   "asset": "scenes_lordhall.tar",
+   "rev": "r2",
+   "tar_layout": "lordhall/far.jpg, lordhall/mid.png(透明), lordhall/fg.png(透明), lordhall/light.json, lordhall/comp.jpg",
+   "far": "scenes/lordhall/far.jpg",
+   "mid": "scenes/lordhall/mid.png",
+   "fg": "scenes/lordhall/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -12.0,
+     1.8
+    ],
+    "lens": 24.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "商家少主/族长大殿",
+    "char_light": [
+     -0.55,
+     -0.3,
+     0.78
+    ],
+    "light_txt": "左高窗斜日（金白）",
+    "key": "#fff0cc",
+    "rim": "#ffd890",
+    "amb": "#5e4a38",
+    "fog": "#c8a878",
+    "line": "#24180c",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "beam",
+     "part": "back"
+    },
+    {
+     "kind": "incense",
+     "part": "back"
+    },
+    {
+     "kind": "dust",
+     "part": "front"
+    }
+   ],
+   "content": "纵深大殿：金柱两列、左高窗斜光、两侧席位、宝座台阶、金山屏风、「商」巨匾、铜鼎。长辈召见/内乱同用（可调色）。",
+   "builder": "sc_lordhall",
+   "D_spec_char_light": [
+    -0.4,
+    -0.8,
+    0.4
+   ],
+   "D_shots": [
+    "S004",
+    "S052",
+    "S053",
+    "S058",
+    "S059",
+    "S062",
+    "S063",
+    "S068",
+    "S070",
+    "S077",
+    "S078",
+    "S081",
+    "S082",
+    "S087",
+    "S090",
+    "S121",
+    "S124",
+    "S125"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "farewell": {
+   "name": "城外十里长亭·黄昏",
+   "asset": "scenes_farewell.tar",
+   "rev": "r1",
+   "tar_layout": "farewell/far.jpg, farewell/mid.png(透明), farewell/fg.png(透明), farewell/light.json, farewell/comp.jpg",
+   "far": "scenes/farewell/far.jpg",
+   "mid": "scenes/farewell/mid.png",
+   "fg": "scenes/farewell/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -12.0,
+     1.8
+    ],
+    "lens": 28.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "城外十里长亭·黄昏",
+    "char_light": [
+     -0.558,
+     0.781,
+     0.279
+    ],
+    "light_txt": "左后夕阳逆光（橙金）",
+    "key": "#ffbe80",
+    "rim": "#ffd8a0",
+    "amb": "#6a5272",
+    "fog": "#e8b08a",
+    "line": "#2a1a24",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "catkins",
+     "part": "back"
+    },
+    {
+     "kind": "leaves",
+     "part": "back"
+    },
+    {
+     "kind": "catkins",
+     "part": "front"
+    }
+   ],
+   "content": "黄昏长亭：长方长亭「十里亭」匾、「十里」碑、垂柳×3、古道远去、远城剪影；前景垂柳丝。柳絮+落叶。",
+   "builder": "sc_pavilion10",
+   "D_spec_char_light": [
+    -0.7,
+    -0.4,
+    0.5
+   ],
+   "D_shots": [
+    "S071",
+    "S072",
+    "S074",
+    "S075",
+    "S120",
+    "S131",
+    "S132"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "boudoir": {
+   "name": "深夜闺房·烛光",
+   "asset": "scenes_boudoir.tar",
+   "rev": "r1",
+   "tar_layout": "boudoir/far.jpg, boudoir/mid.png(透明), boudoir/fg.png(透明), boudoir/light.json, boudoir/comp.jpg",
+   "far": "scenes/boudoir/far.jpg",
+   "mid": "scenes/boudoir/mid.png",
+   "fg": "scenes/boudoir/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -9.0,
+     1.6
+    ],
+    "lens": 26.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "深夜闺房·烛光",
+    "char_light": [
+     -0.705,
+     -0.646,
+     0.294
+    ],
+    "light_txt": "左前低位烛光（暖）+ 窗月冷蓝",
+    "key": "#ffc47a",
+    "rim": "#9ab8ff",
+    "amb": "#262848",
+    "fog": "#1c1c34",
+    "line": "#0c0c1c",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "candle",
+     "part": "back"
+    },
+    {
+     "kind": "dust",
+     "part": "back"
+    },
+    {
+     "kind": "candle",
+     "part": "front"
+    }
+   ],
+   "content": "深夜闺房：圆月窗竹影、帐幔床、书案烛台铜镜、墙上通缉令画像（墨线人像）、屏风；前景烛台+纱帐。",
+   "builder": "sc_boudoir",
+   "D_spec_char_light": [
+    0.8,
+    -0.1,
+    0.5
+   ],
+   "D_shots": [
+    "S066",
+    "S067",
+    "S079",
+    "S083",
+    "S085",
+    "S086",
+    "S119",
+    "S133",
+    "S134"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "digou": {
+   "name": "南疆地沟·云端",
+   "asset": "scenes_digou.tar",
+   "rev": "r1",
+   "tar_layout": "digou/far.jpg, digou/mid.png(透明), digou/fg.png(透明), digou/light.json, digou/comp.jpg",
+   "far": "scenes/digou/far.jpg",
+   "mid": "scenes/digou/mid.png",
+   "fg": "scenes/digou/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -12.0,
+     1.6
+    ],
+    "lens": 24.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "南疆地沟·云端",
+    "char_light": [
+     0.151,
+     0.352,
+     0.924
+    ],
+    "light_txt": "顶上天光（冷白）从云隙压下",
+    "key": "#e8f0ff",
+    "rim": "#c0d8ff",
+    "amb": "#5a3e40",
+    "fog": "#a08890",
+    "line": "#1a0e10",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "mist",
+     "part": "back"
+    },
+    {
+     "kind": "beam",
+     "part": "back"
+    },
+    {
+     "kind": "mist",
+     "part": "front"
+    }
+   ],
+   "content": "南疆深谷：两侧赭红层理峭壁、一线天亮云+光束、溪、蕨与垂藤；前景岩+藤。",
+   "builder": "sc_gully",
+   "D_spec_char_light": [
+    0.0,
+    -1.0,
+    0.2
+   ],
+   "D_shots": [
+    "S080",
+    "S092",
+    "S093",
+    "S095",
+    "S096",
+    "S099",
+    "S100",
+    "S102"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "maze": {
+   "name": "胎土迷宫（梦境）",
+   "asset": "scenes_maze.tar",
+   "rev": "r2",
+   "tar_layout": "maze/far.jpg, maze/mid.png(透明), maze/fg.png(透明), maze/light.json, maze/comp.jpg",
+   "far": "scenes/maze/far.jpg",
+   "mid": "scenes/maze/mid.png",
+   "fg": "scenes/maze/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -12.0,
+     4.4
+    ],
+    "lens": 26.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "胎土迷宫（梦境）",
+    "char_light": [
+     0.199,
+     -0.398,
+     0.896
+    ],
+    "light_txt": "顶部弥散粉金光（柔）",
+    "key": "#ffe4e0",
+    "rim": "#ffd8a0",
+    "amb": "#b07a8a",
+    "fog": "#f4c8c8",
+    "line": "#5a2a3a",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "mist",
+     "part": "back"
+    },
+    {
+     "kind": "goldmotes",
+     "part": "back"
+    },
+    {
+     "kind": "petals",
+     "part": "front"
+    }
+   ],
+   "content": "梦境胎土迷宫：粉陶圆顶墙回环、拱门、地面金色莲花曼陀罗（佛光莲纹）、金色光花、浮空土岛、远处光茧。",
+   "builder": "sc_maze",
+   "D_spec_char_light": [
+    0.2,
+    -0.8,
+    0.5
+   ],
+   "D_shots": [
+    "S001",
+    "S006",
+    "S007",
+    "S105",
+    "S106",
+    "S109",
+    "S112",
+    "S115",
+    "S117",
+    "S118",
+    "S135"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "bridal": {
+   "name": "洞房花烛（梦境一世）",
+   "asset": "scenes_bridal.tar",
+   "rev": "r2",
+   "tar_layout": "bridal/far.jpg, bridal/mid.png(透明), bridal/fg.png(透明), bridal/light.json, bridal/comp.jpg",
+   "far": "scenes/bridal/far.jpg",
+   "mid": "scenes/bridal/mid.png",
+   "fg": "scenes/bridal/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -9.0,
+     1.6
+    ],
+    "lens": 26.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "洞房花烛（梦境一世）",
+    "char_light": [
+     0.45,
+     -0.771,
+     0.45
+    ],
+    "light_txt": "右前红烛暖光（金红）",
+    "key": "#ffc890",
+    "rim": "#ff9a6a",
+    "amb": "#5a1820",
+    "fog": "#4a1018",
+    "line": "#2a0608",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "candle",
+     "part": "back"
+    },
+    {
+     "kind": "goldmotes",
+     "part": "back"
+    },
+    {
+     "kind": "petals",
+     "part": "front"
+    }
+   ],
+   "content": "洞房：深红内室、窗上双喜（两「喜」并排代 囍）、大红帐婚床、案上一对红烛（带喜字）合卺杯、彩绸；前景红帘。",
+   "builder": "sc_bridal",
+   "D_spec_char_light": [
+    -0.7,
+    -0.2,
+    0.6
+   ],
+   "D_shots": [
+    "S107",
+    "S108",
+    "S110",
+    "S111"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "demonmanor": {
+   "name": "魔头府（梦境二世）",
+   "asset": "scenes_demonmanor.tar",
+   "rev": "r1",
+   "tar_layout": "demonmanor/far.jpg, demonmanor/mid.png(透明), demonmanor/fg.png(透明), demonmanor/light.json, demonmanor/comp.jpg",
+   "far": "scenes/demonmanor/far.jpg",
+   "mid": "scenes/demonmanor/mid.png",
+   "fg": "scenes/demonmanor/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -12.0,
+     1.8
+    ],
+    "lens": 26.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "魔头府（梦境二世）",
+    "char_light": [
+     -0.804,
+     -0.563,
+     0.193
+    ],
+    "light_txt": "左侧低位火盆（血红）+ 顶部冷月",
+    "key": "#ff5a3a",
+    "rim": "#ff9070",
+    "amb": "#22141e",
+    "fog": "#2a1018",
+    "line": "#080306",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "fog",
+     "part": "back"
+    },
+    {
+     "kind": "embers",
+     "part": "back"
+    },
+    {
+     "kind": "embers",
+     "part": "front"
+    }
+   ],
+   "content": "魔头府：黑石大殿、血月圆窗、骷髅宝座、「魔」字血旗、火盆、尖刺柱+铁链；前景火盆/刺柱。",
+   "builder": "sc_demonmanor",
+   "D_spec_char_light": [
+    0.6,
+    0.3,
+    0.6
+   ],
+   "D_shots": [
+    "S113",
+    "S114",
+    "S116"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "forge": {
+   "name": "炼道工坊（风天语）",
+   "asset": "scenes_forge.tar",
+   "rev": "r1",
+   "tar_layout": "forge/far.jpg, forge/mid.png(透明), forge/fg.png(透明), forge/light.json, forge/comp.jpg",
+   "far": "scenes/forge/far.jpg",
+   "mid": "scenes/forge/mid.png",
+   "fg": "scenes/forge/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -11.0,
+     1.8
+    ],
+    "lens": 26.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "炼道工坊（风天语）",
+    "char_light": [
+     0.13,
+     0.844,
+     0.52
+    ],
+    "light_txt": "正后方炉火逆光（橙）+ 青铜冷影",
+    "key": "#ffa850",
+    "rim": "#ffd08a",
+    "amb": "#2a3a40",
+    "fog": "#2e3a3a",
+    "line": "#0c1210",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "embers",
+     "part": "back"
+    },
+    {
+     "kind": "steam",
+     "part": "back"
+    },
+    {
+     "kind": "candle",
+     "part": "back"
+    }
+   ],
+   "content": "炼道工坊：后部巨型青铜炼炉（炉口火光）、材料架罐、铁砧、冒泡丹鼎、工作台发光材料、地面符纹环、悬链；前景链钩/罐架。",
+   "builder": "sc_refinery",
+   "D_spec_char_light": [
+    0.3,
+    0.5,
+    0.7
+   ],
+   "D_shots": [
+    "S122",
+    "S123",
+    "S126",
+    "S127"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "tribulation": {
+   "name": "六转渡劫·雷云",
+   "asset": "scenes_tribulation.tar",
+   "rev": "r1",
+   "tar_layout": "tribulation/far.jpg, tribulation/mid.png(透明), tribulation/fg.png(透明), tribulation/light.json, tribulation/comp.jpg",
+   "far": "scenes/tribulation/far.jpg",
+   "mid": "scenes/tribulation/mid.png",
+   "fg": "scenes/tribulation/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -14.0,
+     1.2
+    ],
+    "lens": 24.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "六转渡劫·雷云",
+    "char_light": [
+     0.0,
+     0.349,
+     0.937
+    ],
+    "light_txt": "头顶雷光（青白）",
+    "key": "#e0e8ff",
+    "rim": "#a8c8ff",
+    "amb": "#2a2450",
+    "fog": "#3a3470",
+    "line": "#08061a",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "rain",
+     "part": "back"
+    },
+    {
+     "kind": "bolts",
+     "part": "back"
+    },
+    {
+     "kind": "rain",
+     "part": "front"
+    }
+   ],
+   "content": "渡劫：头顶漩涡雷云+雷眼、四道落雷、群峰剪影、孤峰石台（符环）；前景岩+焦树+小雷。",
+   "builder": "sc_tribulation",
+   "D_spec_char_light": [
+    0.0,
+    -1.0,
+    0.3
+   ],
+   "D_shots": [
+    "S008",
+    "S088",
+    "S129",
+    "S130"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "hut": {
+   "name": "母女陋室·柴房油灯",
+   "asset": "scenes_hut.tar",
+   "rev": "r1",
+   "tar_layout": "hut/far.jpg, hut/mid.png(透明), hut/fg.png(透明), hut/light.json, hut/comp.jpg",
+   "far": "scenes/hut/far.jpg",
+   "mid": "scenes/hut/mid.png",
+   "fg": "scenes/hut/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -8.0,
+     1.5
+    ],
+    "lens": 24.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "母女陋室·柴房油灯",
+    "char_light": [
+     0.733,
+     -0.262,
+     0.628
+    ],
+    "light_txt": "右侧破窗日光（暖）+ 油灯",
+    "key": "#ffd08a",
+    "rim": "#ffe2b0",
+    "amb": "#3a2c24",
+    "fog": "#3a2c22",
+    "line": "#140c08",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "beam",
+     "part": "back"
+    },
+    {
+     "kind": "dust",
+     "part": "back"
+    },
+    {
+     "kind": "candle",
+     "part": "front"
+    }
+   ],
+   "content": "低矮柴房：木板墙漏光缝、破窗光柱、土炕补丁被、旧桌油灯；前景柴堆+破帘。",
+   "builder": "sc_hut",
+   "D_spec_char_light": [
+    0.7,
+    -0.2,
+    0.6
+   ],
+   "D_shots": [
+    "S011",
+    "S012",
+    "S014",
+    "S017"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "caravancamp": {
+   "name": "商队营地·傍晚车阵",
+   "asset": "scenes_caravancamp.tar",
+   "rev": "r1",
+   "tar_layout": "caravancamp/far.jpg, caravancamp/mid.png(透明), caravancamp/fg.png(透明), caravancamp/light.json, caravancamp/comp.jpg",
+   "far": "scenes/caravancamp/far.jpg",
+   "mid": "scenes/caravancamp/mid.png",
+   "fg": "scenes/caravancamp/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -13.0,
+     2.0
+    ],
+    "lens": 28.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "商队营地·傍晚车阵",
+    "char_light": [
+     -0.846,
+     -0.282,
+     0.451
+    ],
+    "light_txt": "左侧落日低光（橙）+ 篝火",
+    "key": "#ffb478",
+    "rim": "#ffd0a0",
+    "amb": "#4a4068",
+    "fog": "#9a7090",
+    "line": "#1a1424",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "smoke",
+     "part": "back"
+    },
+    {
+     "kind": "embers",
+     "part": "back"
+    },
+    {
+     "kind": "candle",
+     "part": "back"
+    }
+   ],
+   "content": "傍晚车阵：货车围圈、三顶帐篷、中央篝火、「商」旗；前景车轮/木箱。烟+火星+篝火暖晕。",
+   "builder": "sc_caravancamp",
+   "D_spec_char_light": [
+    -0.7,
+    -0.3,
+    0.6
+   ],
+   "D_shots": [
+    "S020",
+    "S025",
+    "S026",
+    "S029",
+    "S032",
+    "S034",
+    "S035",
+    "S038",
+    "S043",
+    "S046",
+    "S049"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  },
+  "cloud": {
+   "name": "云端（方源俯视）",
+   "asset": "scenes_cloud.tar",
+   "rev": "r1",
+   "tar_layout": "cloud/far.jpg, cloud/mid.png(透明), cloud/fg.png(透明), cloud/light.json, cloud/comp.jpg",
+   "far": "scenes/cloud/far.jpg",
+   "mid": "scenes/cloud/mid.png",
+   "fg": "scenes/cloud/fg.png",
+   "res": [
+    2400,
+    1350
+   ],
+   "cam": {
+    "loc": [
+     0.0,
+     -14.0,
+     2.4
+    ],
+    "lens": 26.0
+   },
+   "parallax": {
+    "far": 0.15,
+    "mid": 0.45,
+    "fg": 1.25,
+    "fg_blur_px": 6,
+    "fg_scale": 1.06
+   },
+   "light": {
+    "name": "云端（方源俯视）",
+    "char_light": [
+     0.204,
+     -0.612,
+     0.764
+    ],
+    "light_txt": "前上冷日（青白），云海反光",
+    "key": "#eef4ff",
+    "rim": "#c8dcff",
+    "amb": "#7a8ab8",
+    "fog": "#c8d8f0",
+    "line": "#1e2840",
+    "rim_rule": "rim 只在人物轮廓内 source-atop，强度 ≤0.35"
+   },
+   "atmo": [
+    {
+     "kind": "clouddrift",
+     "part": "back"
+    },
+    {
+     "kind": "mist",
+     "part": "front"
+    }
+   ],
+   "content": "云端：脚下云台、远方云海与破云群峰、天边上极天鹰剪影；前景云团。",
+   "builder": "sc_cloud",
+   "D_spec_char_light": [
+    0.0,
+    -0.5,
+    -0.8
+   ],
+   "D_shots": [
+    "S005",
+    "S069",
+    "S089",
+    "S091",
+    "S094",
+    "S097",
+    "S098",
+    "S101",
+    "S103",
+    "S104",
+    "S128"
+   ],
+   "stage": "人物站位：mid 层画面中下部中央留空；Blender 世界坐标 y≈0、|x|≤3（相机在 -Y 看 +Y，同星宿 v2 约定）"
+  }
+ },
+ "scenes_v2_key_map": {
+  "_doc": "D 路 scenes_sxc.json / asset_needs.json 的 key → B 资产 key（全部同名）；builder = sxc_scene_sets.py 里的函数名；brief = BRIEF 场景清单原名",
+  "zhangjia": {
+   "asset_key": "zhangjia",
+   "builder": "sc_zhangyard"
+  },
+  "caravan": {
+   "asset_key": "caravan",
+   "builder": "sc_mtnroad"
+  },
+  "beastplain": {
+   "asset_key": "beastplain",
+   "builder": "sc_beastplain"
+  },
+  "firenight": {
+   "asset_key": "firenight",
+   "builder": "sc_zombiefire"
+  },
+  "shangcity": {
+   "asset_key": "shangcity",
+   "builder": "sc_shangcity"
+  },
+  "banquet": {
+   "asset_key": "banquet",
+   "builder": "sc_banquet"
+  },
+  "auction": {
+   "asset_key": "auction",
+   "builder": "sc_auction"
+  },
+  "lordhall": {
+   "asset_key": "lordhall",
+   "builder": "sc_lordhall"
+  },
+  "farewell": {
+   "asset_key": "farewell",
+   "builder": "sc_pavilion10"
+  },
+  "boudoir": {
+   "asset_key": "boudoir",
+   "builder": "sc_boudoir"
+  },
+  "digou": {
+   "asset_key": "digou",
+   "builder": "sc_gully"
+  },
+  "maze": {
+   "asset_key": "maze",
+   "builder": "sc_maze"
+  },
+  "bridal": {
+   "asset_key": "bridal",
+   "builder": "sc_bridal"
+  },
+  "demonmanor": {
+   "asset_key": "demonmanor",
+   "builder": "sc_demonmanor"
+  },
+  "forge": {
+   "asset_key": "forge",
+   "builder": "sc_refinery"
+  },
+  "tribulation": {
+   "asset_key": "tribulation",
+   "builder": "sc_tribulation"
+  },
+  "hut": {
+   "asset_key": "hut",
+   "builder": "sc_hut"
+  },
+  "caravancamp": {
+   "asset_key": "caravancamp",
+   "builder": "sc_caravancamp"
+  },
+  "cloud": {
+   "asset_key": "cloud",
+   "builder": "sc_cloud"
+  },
+  "brief": {
+   "张家宅院（压抑）": "zhangjia",
+   "商队山路/荒野（白天）": "caravan",
+   "兽潮荒原": "beastplain",
+   "夜间僵尸围攻火海": "firenight",
+   "商家城远景": "shangcity",
+   "商家家宴大厅": "banquet",
+   "拍卖会场": "auction",
+   "少主/族长大殿": "lordhall",
+   "城外十里长亭（送别）": "farewell",
+   "深夜闺房（烛光+通缉令画像）": "boudoir",
+   "南疆地沟+云端": "digou + cloud",
+   "胎土迷宫（梦境，粉金雾）": "maze",
+   "洞房（梦境一世）": "bridal",
+   "魔头府（梦境二世）": "demonmanor",
+   "炼道工坊（风天语）": "forge",
+   "渡劫雷云天空": "tribulation",
+   "(D 补) 母女陋室": "hut",
+   "(D 补) 商队营地": "caravancamp"
+  }
+ },
+ "props": {
+  "asset": "scenes_props.tar",
+  "layout": "props/prop_<key>.png（透明底；方形 1400²，宽幅 2400×1200：beast_silhouettes/crowd_silhouettes/nine_dragon_coffin/shangji_eagle）",
+  "count": 39,
+  "D_props": {
+   "abacus": {
+    "png": "props/prop_abacus.png",
+    "also_in_scene": null
+   },
+   "banner_shang": {
+    "png": "props/prop_banner_shang.png",
+    "also_in_scene": null
+   },
+   "beast_silhouettes": {
+    "png": "props/prop_beast_silhouettes.png",
+    "also_in_scene": "beastplain（远景兽群已烘进 far/mid）"
+   },
+   "bowl": {
+    "png": "props/prop_bowl.png",
+    "also_in_scene": null
+   },
+   "bun": {
+    "png": "props/prop_bun.png",
+    "also_in_scene": null
+   },
+   "burning_carts": {
+    "png": "props/prop_burning_carts.png",
+    "also_in_scene": "firenight/caravancamp（燃烧货车已在 firenight 景内）"
+   },
+   "candle": {
+    "png": "props/prop_candle.png",
+    "also_in_scene": null
+   },
+   "cart": {
+    "png": "props/prop_cart.png",
+    "also_in_scene": null
+   },
+   "clan_seal": {
+    "png": "props/prop_clan_seal.png",
+    "also_in_scene": null
+   },
+   "crowd_silhouettes": {
+    "png": "props/prop_crowd_silhouettes.png",
+    "also_in_scene": null
+   },
+   "dream_shards": {
+    "png": "props/prop_dream_shards.png",
+    "also_in_scene": null
+   },
+   "fangyuan_token": {
+    "png": "props/prop_fangyuan_token.png",
+    "also_in_scene": null
+   },
+   "flames": {
+    "png": "props/prop_flames.png",
+    "also_in_scene": "firenight"
+   },
+   "furnace": {
+    "png": "props/prop_furnace.png",
+    "also_in_scene": "forge（炼炉在 far 层）"
+   },
+   "gu_worm": {
+    "png": "props/prop_gu_worm.png",
+    "also_in_scene": null
+   },
+   "hairpin": {
+    "png": "props/prop_hairpin.png",
+    "also_in_scene": null
+   },
+   "immortal_eye": {
+    "png": "props/prop_immortal_eye.png",
+    "also_in_scene": null
+   },
+   "jade_token": {
+    "png": "props/prop_jade_token.png",
+    "also_in_scene": null
+   },
+   "ledger": {
+    "png": "props/prop_ledger.png",
+    "also_in_scene": null
+   },
+   "lotus_seal": {
+    "png": "props/prop_lotus_seal.png",
+    "also_in_scene": null
+   },
+   "love_gu": {
+    "png": "props/prop_love_gu.png",
+    "also_in_scene": null
+   },
+   "lure_powder": {
+    "png": "props/prop_lure_powder.png",
+    "also_in_scene": null
+   },
+   "maze_gate": {
+    "png": "props/prop_maze_gate.png",
+    "also_in_scene": null
+   },
+   "nine_dragon_coffin": {
+    "png": "props/prop_nine_dragon_coffin.png",
+    "also_in_scene": null
+   },
+   "price_tag": {
+    "png": "props/prop_price_tag.png",
+    "also_in_scene": null
+   },
+   "red_candles": {
+    "png": "props/prop_red_candles.png",
+    "also_in_scene": null
+   },
+   "route_map": {
+    "png": "props/prop_route_map.png",
+    "also_in_scene": null
+   },
+   "sancha_pillar": {
+    "png": "props/prop_sancha_pillar.png",
+    "also_in_scene": null
+   },
+   "shang_banner": {
+    "png": "props/prop_shang_banner.png",
+    "also_in_scene": null
+   },
+   "shangji_eagle": {
+    "png": "props/prop_shangji_eagle.png",
+    "also_in_scene": null
+   },
+   "strategy_map": {
+    "png": "props/prop_strategy_map.png",
+    "also_in_scene": null
+   },
+   "veil": {
+    "png": "props/prop_veil.png",
+    "also_in_scene": null
+   },
+   "wanted_poster": {
+    "png": "props/prop_wanted_poster.png",
+    "also_in_scene": "boudoir（墙上已挂一张小的）"
+   },
+   "willow_branch": {
+    "png": "props/prop_willow_branch.png",
+    "also_in_scene": null
+   },
+   "yuanshi_purse": {
+    "png": "props/prop_yuanshi_purse.png",
+    "also_in_scene": null
+   },
+   "zhangzhu_spear": {
+    "png": "props/prop_zhangzhu_spear.png",
+    "also_in_scene": null
+   }
+  },
+  "extra_beyond_D": [
+   "auction_gu",
+   "thunder_bolt",
+   "xi_papercut"
+  ],
+  "note": "fx:* 为代码特效，B 未出；道具光为人物同款左前上 (-0.45,-0.75,0.55)，入景按 light.json 调色"
+ },
+ "rules": [
+  "同背景 ≤2 连（check_shots）",
+  "每景实体不同（不再一图调色多用；lordhall 兼作长辈召见/内乱，靠机位/调色区分）",
+  "rim 只在轮廓内 ≤0.35"
+ ]
+}
