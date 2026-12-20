@@ -1,0 +1,73 @@
+name: sxc-scenes
+on:
+  workflow_dispatch:
+    inputs:
+      scenes: {default: 'zhangjia,hut,caravan,caravancamp,beastplain,firenight,shangcity,banquet,auction,lordhall,farewell,boudoir,digou,cloud,maze,bridal,demonmanor,forge,tribulation,props1,props2,props3'}
+      res: {default: '2400x1350'}
+      samples: {default: '16'}
+      tag: {default: 'sxc'}
+      rev: {default: 'r1'}
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {matrix: '${{ steps.p.outputs.matrix }}'}
+    steps:
+      - id: p
+        run: python3 -c "import json;S='${{ inputs.scenes }}'.split(',');print('matrix='+json.dumps({'include':[{'s':s} for s in S]}))" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: {fail-fast: false, max-parallel: 22, matrix: '${{ fromJson(needs.plan.outputs.matrix) }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: {path: bl, key: blender-4.2.5}
+      - run: |
+          set -o pipefail
+          for k in 1 2 3 4; do [ -x bl/blender ] && break; rm -rf bl; mkdir -p bl; curl -sfL --retry 3 -o bl.txz https://download.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz && tar xJf bl.txz -C bl --strip-components=1; rm -f bl.txz; done
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 >/dev/null 2>&1 || true
+          [ -f sxc/B/MaShanZheng-Regular.ttf ] || curl -sfL --retry 3 -o sxc/B/MaShanZheng-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/MaShanZheng-Regular.ttf || true
+          ls -la sxc/B/MaShanZheng-Regular.ttf
+          mkdir -p out; T0=$(date +%s); S=${{ matrix.s }}
+          P1="wanted_poster yuanshi_purse auction_gu red_candles thunder_bolt abacus banner_shang shang_banner bowl bun candle clan_seal fangyuan_token"
+          P2="flames furnace gu_worm hairpin immortal_eye jade_token ledger lotus_seal love_gu lure_powder maze_gate price_tag sancha_pillar"
+          P3="route_map strategy_map veil willow_branch zhangzhu_spear xi_papercut dream_shards cart burning_carts"
+          PW="beast_silhouettes crowd_silhouettes nine_dragon_coffin shangji_eagle"
+          rp() { bl/blender -b -P sxc/B/sxc_scene.py -- --prop $1 --res $2 --samples ${{ inputs.samples }} --out out 2>&1 | grep -E "WROTE|Error|Traceback|line " | grep -v "strokes set empty"; }
+          case "$S" in
+            props1) for p in $P1; do rp $p 1400x1400; done ;;
+            props2) for p in $P2; do rp $p 1400x1400; done ;;
+            props3) for p in $P3; do rp $p 1400x1400; done; for p in $PW; do rp $p 2400x1200; done ;;
+            *) bl/blender -b -P sxc/B/sxc_scene.py -- --scene $S --res ${{ inputs.res }} --samples ${{ inputs.samples }} --out out 2>&1 | grep -E "WROTE|Error|Traceback|line |Time" | grep -v "strokes set empty" ;;
+          esac
+          echo secs=$(( $(date +%s)-T0 )); ls -la out
+      - uses: actions/upload-artifact@v4
+        with: {name: 'sc_${{ matrix.s }}', path: out/, retention-days: 5}
+  pack:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: png, pattern: 'sc_*', merge-multiple: true}
+      - run: |
+          pip install -q pillow; ls png
+          gh release view ${{ inputs.tag }} -R $GITHUB_REPOSITORY >/dev/null 2>&1 || gh release create ${{ inputs.tag }} -R $GITHUB_REPOSITORY -t ${{ inputs.tag }} -n 'shangxinci sxc' --prerelease
+          mkdir -p pk up; PROPS=0
+          for S in $(echo ${{ inputs.scenes }} | tr , ' '); do
+            case "$S" in props*) PROPS=1; continue ;; esac
+            [ -f png/${S}_far.png ] || { echo "MISSING $S"; continue; }
+            mkdir -p pk/$S
+            python3 -c "from PIL import Image;Image.open('png/${S}_far.png').convert('RGB').save('pk/$S/far.jpg',quality=93)"
+            cp png/${S}_mid.png pk/$S/mid.png; cp png/${S}_fg.png pk/$S/fg.png; cp png/${S}_light.json pk/$S/light.json
+            python3 sxc/B/comp.py png $S pk/$S/comp.jpg
+            tar cf up/scenes_${S}.tar -C pk $S
+          done
+          if [ $PROPS = 1 ]; then mkdir -p pk/props; cp png/prop_*.png pk/props/ 2>/dev/null; ls pk/props | wc -l; tar cf up/scenes_props.tar -C pk props; fi
+          ls -la up
+          gh release upload ${{ inputs.tag }} up/*.tar -R $GITHUB_REPOSITORY --clobber
