@@ -1648,7 +1648,7 @@ def sc_mansion_hall():
     box('mh_dfr', dc + V((0, -0.05, 1.9)), (3.0, 0.2, 3.8), toon('mh_dfr', '#e8e2d4'))
     for s_ in (-1, 1):
         box('mh_door%d' % s_, dc + V((s_ * 0.66, -0.16, 1.75)), (1.28, 0.1, 3.4), mw)
-        for k in range(3): box('mh_dp%d%d' % (s_, k), dc + V((s_ * 0.66, -0.22, 0.7 + k * 1.05)), (0.9, 0.04, 0.8), toon('mh_dpn', '#4a2a1a'))
+        for k in range(3): box('mh_dp%d%d' % (s_, k), dc + V((s_ * 0.66, -0.23, 0.7 + k * 1.05)), (0.9, 0.04, 0.8), toon('mh_dpn', '#4a2a1a'))
         sphere('mh_knob%d' % s_, dc + V((s_ * 0.12, -0.26, 1.6)), 0.06, m_gold(), sub=1)
     box('mh_fan', dc + V((0, -0.12, 3.95)), (2.6, 0.05, 0.5), emis('mh_sky', '#c8ccd4'))
     for k in range(5): box('mh_fanm%d' % k, dc + V((-1.0 + k * 0.5, -0.16, 3.95)), (0.04, 0.04, 0.5), toon('mh_dfr', '#e8e2d4'))
