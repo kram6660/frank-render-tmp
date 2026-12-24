@@ -426,7 +426,7 @@ def p_door():
     box('dr_fr', (0, 0.05, 1.9), (3.0, 0.2, 3.8), toon('mh_dfr', '#e8e2d4'))
     for s_ in (-1, 1):
         box('dr_l%d' % s_, (s_ * 0.66, -0.06, 1.75), (1.28, 0.1, 3.4), mw)
-        for k in range(3): box('dr_p%d%d' % (s_, k), (s_ * 0.66, -0.12, 0.7 + k * 1.05), (0.9, 0.04, 0.8), toon('mh_dpn', '#4a2a1a'))
+        for k in range(3): box('dr_p%d%d' % (s_, k), (s_ * 0.66, -0.13, 0.7 + k * 1.05), (0.9, 0.04, 0.8), toon('mh_dpn', '#4a2a1a'))
         torus('dr_kn%d' % s_, (s_ * 0.3, -0.16, 1.8), 0.1, 0.018, m_gold(), seg=20, rs=4, rot=(D(90), 0, 0))
         for k in range(3): box('dr_st%d%d' % (s_, k), (0, -0.3 - 0.3 * k, -0.07 - 0.12 * k), (3.6 + 0.4 * k, 0.3, 0.12), toon('step', '#9a968c'))
     box('dr_fan', (0, -0.02, 3.95), (2.6, 0.05, 0.5), emis('mh_sky', '#c8ccd4'))
