@@ -47,7 +47,7 @@ def newspaper_geo(n, s=1.0):
     mkobj(n + '_paper', vs, f, toon('newsprint', '#e8e0cc', shade='#bdb39a', thr=0.3, hthr=1, nz=0.04, nsc=3), smooth=True, recalc=False)
     ink = emis('np_ink', INK); grey = emis('np_grey', '#8a8476'); red = emis('np_red', '#8a1e1a')
     y0 = -0.07 * s
-    glyph(n + '_mast', 'The Tingen Herald', (0, y0, H * 0.4), 0.26 * s, ink, font='display')
+    glyph(n + '_mast', 'The Tingen Herald', (0, y0, H * 0.4), 0.24 * s, ink, font='serif')
     box(n + '_ml1', (0, y0 + 0.02, H * 0.31), (W * 0.92, 0.005, 0.012 * s), ink)
     box(n + '_ml2', (0, y0 + 0.02, H * 0.285), (W * 0.92, 0.005, 0.006 * s), ink)
     glyph(n + '_date', 'No. 1349  ·  CHARITY  ·  ONE PENNY', (0, y0, H * 0.3 - 0.012 * s), 0.05 * s, ink, font='serif')
@@ -117,10 +117,14 @@ def p_pocket_watch():
 def p_money_bag():
     """装满零钞的粗布钱袋：鼓胀袋身 + 束口麻绳 + 袋口露出的镑钞与硬币"""
     pcam(1.9, 0.72, tilt=14)
-    mc = toon('sackc', '#b8a07a', nz=0.22, nsc=2.5, hthr=0.9, lines=('Z', 9, 0.06, 0.4))
-    lathe('mb_body', (0, 0, 0), [(0.0, 0), (0.42, 0.04), (0.6, 0.3), (0.62, 0.6), (0.48, 0.92), (0.24, 1.1), (0.18, 1.16), (0.0, 1.16)], mc, seg=28)
-    ob = OBJS[-1]; md = ob.modifiers.new('dp', 'DISPLACE'); tx = bpy.data.textures.new('mbtx', 'CLOUDS'); tx.noise_scale = 0.35; md.texture = tx; md.strength = 0.08
-    lathe('mb_neck', (0, 0, 1.1), [(0.18, 0), (0.24, 0.15), (0.34, 0.32), (0.3, 0.36), (0.0, 0.3)], mc, seg=20)
+    mc = toon('sackc', '#b8a07a', nz=0.25, nsc=2.5, hthr=1, thr=0.44)
+    lathe('mb_body', (0, 0, 0), [(0.0, 0), (0.55, 0.02), (0.72, 0.18), (0.7, 0.45), (0.55, 0.75), (0.3, 1.0), (0.17, 1.1), (0.0, 1.1)], mc, seg=32, sy=0.85)
+    ob = OBJS[-1]; md = ob.modifiers.new('ss', 'SUBSURF'); md.levels = md.render_levels = 1
+    md = ob.modifiers.new('dp', 'DISPLACE'); tx = bpy.data.textures.new('mbtx', 'CLOUDS'); tx.noise_scale = 0.22; md.texture = tx; md.strength = 0.14; md.mid_level = 0.5
+    for k in range(9):  # 束口褶
+        a = 2 * math.pi * k / 9
+        cyl('mb_fold%d' % k, (0.12 * math.cos(a), 0.12 * math.sin(a), 1.02), (0.3 * math.cos(a), 0.3 * math.sin(a), 1.38), 0.05, 0.08, mc, seg=6)
+    lathe('mb_neck', (0, 0, 1.06), [(0.16, 0), (0.0, 0.02)], mc, seg=16)
     torus('mb_rope', (0, 0, 1.15), 0.2, 0.035, toon('rope', '#8a7050'), seg=24, rs=6)
     ribbon('mb_rt', [V((0.18, -0.1, 1.15)), V((0.32, -0.18, 1.0)), V((0.38, -0.2, 0.78))], 0.05, toon('rope', '#8a7050'), taper=False)
     mn = toon('note', '#d8d0a8', hthr=1, nz=0.05); mn2 = toon('note2', '#a8b898', hthr=1)
@@ -131,7 +135,8 @@ def p_money_bag():
     mg = m_gold('#d8b040'); ms = toon('silver', '#c8c8cc', hthr=0.75)
     for k in range(7):
         cyl('mb_c%d' % k, (-0.55 + 0.18 * k, -0.45 + 0.05 * (k % 3), 0.0), (-0.55 + 0.18 * k, -0.45 + 0.05 * (k % 3), 0.025), 0.07, 0.07, (mg, ms)[k % 2], seg=20)
-    glyph('mb_lb', '300', (0.02, -0.6, 0.55), 0.18, emis('mb_lbl', '#5a3a20'), font='serif')
+    for k, (x, z) in enumerate(((-0.2, 0.4), (0.15, 0.62), (0.3, 0.25))):
+        box('mb_patch%d' % k, (x, -0.62 + 0.05 * abs(x), z), (0.16, 0.02, 0.12), toon('mbp', '#9a805a'), rot=0.1 * k)
 
 def p_cash_pile():
     """零钞堆：成捆镑钞 + 苏勒/便士硬币摞（金/银/铜）"""
@@ -145,11 +150,11 @@ def p_cash_pile():
     for k, (x, y, n, m) in enumerate(((-0.55, -0.3, 6, mg), (-0.3, -0.38, 9, ms), (0.0, -0.4, 5, mc), (0.6, 0.2, 7, ms), (0.15, -0.55, 3, mg))):
         for q in range(n): cyl('cp_s%d_%d' % (k, q), (x + 0.006 * math.sin(q * 3), y, q * 0.022), (x + 0.006 * math.sin(q * 3), y, q * 0.022 + 0.02), 0.075, 0.075, m, seg=20)
     for k in range(10):
-        rr = random.Random(k); cyl('cp_l%d' % k, (rr.uniform(-0.8, 0.8), rr.uniform(-0.75, -0.45), 0), (rr.uniform(-0.8, 0.8), rr.uniform(-0.75, -0.45), 0.02), 0.07, 0.07, (mg, ms, mc)[k % 3], seg=18)
+        rr = random.Random(k); x_, y_ = rr.uniform(-0.8, 0.8), rr.uniform(-0.75, -0.45); cyl('cp_l%d' % k, (x_, y_, 0), (x_, y_, 0.02), 0.07, 0.07, (mg, ms, mc)[k % 3], seg=18)
 
 def p_revolver():
     """维多利亚左轮（侧面，枪口朝右）：八角枪管 + 凹槽转轮 + 击锤 + 扳机护圈 + 胡桃木握把"""
-    pcam(1.4, 0.0, tilt=0, lens=50, cx=0.05)
+    pcam(1.9, 0.05, tilt=0, lens=50, cx=0.3)
     mst = toon('gunsteel', '#3a3e48', hthr=0.72, thr=0.42); mbl = toon('gunblue', '#2a2e38', hthr=0.75)
     lathe('rv_bar', (0, 0, 0), [(0.06, 0), (0.055, 0.85), (0.0, 0.85)], mst, seg=8, smooth=False); OBJS[-1].rotation_euler = (0, D(90), 0); OBJS[-1].location = (0.28, 0, 0.18)
     box('rv_rib', (0.7, 0, 0.245), (0.86, 0.03, 0.03), mst)
@@ -204,12 +209,13 @@ def p_lead_bucket():
     for k in range(4): sphere('lb_sp%d' % k, (-0.5 + 0.3 * k, -0.55 - 0.05 * k, 0), 0.14, toon('powder', '#f4f4f0', hthr=1, nz=0.1), sc=(1.4, 1, 0.25), sub=2, disp=0.2, seed=k)
 
 def p_black_bread():
-    pcam(1.0, 0.12, tilt=28)
-    bread('bb', (0, 0.1, 0), 1.6)
+    pcam(1.0, 0.1, tilt=28)
+    box('bb_board', (0.05, 0, -0.03), (1.3, 0.75, 0.05), m_wood('#8a6a48'))
+    bread('bb', (-0.15, 0.08, 0), 1.25, rot=0.2)
     for k in range(2):
-        box('bb_sl%d' % k, (0.45 + 0.12 * k, -0.25, 0.14), (0.05, 0.36, 0.26), toon('bb_crumb', '#6a4a32', nz=0.2, nsc=8), bevel=0.02)
-        OBJS[-1].rotation_euler = (0, D(-25 - 10 * k), D(15))
-    box('bb_board', (0.1, 0, -0.03), (1.3, 0.8, 0.05), m_wood('#8a6a48'))
+        box('bb_sl%d' % k, (0.38 + 0.16 * k, -0.12 - 0.05 * k, 0.016 + 0.03 * k), (0.2, 0.3, 0.03), toon('bb_crumb', '#7a5a3e', nz=0.2, nsc=8), rot=0.3 + 0.2 * k, bevel=0.01)
+        box('bb_cr%d' % k, (0.38 + 0.16 * k, -0.12 - 0.05 * k, 0.012 + 0.03 * k), (0.22, 0.32, 0.026), toon('bread_#4a2e1e', '#4a2e1e'), rot=0.3 + 0.2 * k)
+    for k in range(5): sphere('bb_crumbs%d' % k, (0.1 + 0.08 * k, -0.3 + 0.03 * (k % 2), 0.0), 0.015, toon('bb_crumb', '#7a5a3e'), sub=1)
 
 def p_carriage():
     """豪华马车侧面整体（车门白鸽纹章、双马、车夫）：宽幅，可平移 fg 道具。车头朝右。"""
