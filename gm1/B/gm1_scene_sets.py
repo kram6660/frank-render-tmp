@@ -483,7 +483,7 @@ def m_stone(col='#a8a49c', ax='XZ', w=1.1, h=0.55, name=None):
     return toon(name or ('stn_%s_%s_%.2f' % (col, ax, w)), col, nz=0.08, brick=dict(ax=ax, scale=1.0, w=w, h=h, mortar=0.01, var=0.9, mc=0.7))
 def m_paper(col, stripe=None, ax='X', freq=2.4, zg=None, name=None):
     """墙纸：竖条纹 + 顶部分级压暗"""
-    return toon(name or ('pap_%s_%s_%s' % (col, ax, stripe)), col, nz=0.06, nsc=0.4, lines=(ax, freq, 0.22, stripe if stripe is not None else 0.35), zgrad=zg)
+    return toon(name or ('pap_%s_%s_%s' % (col, ax, stripe)), col, nz=0.06, nsc=0.4, hthr=1, lines=(ax, freq, 0.22, stripe if stripe is not None else 0.35), zgrad=zg)
 def m_floor(col='#5a3a26', ax='YX', w=1.8, h=0.2, name=None):
     return toon(name or ('flr_%s_%s' % (col, ax)), col, nz=0.06, thr=0.4, hthr=1, brick=dict(ax=ax, scale=1.0, w=w, h=h, mortar=0.008, var=0.88, mc=0.55, offset=0.37, freq=1))
 def m_cobble(col='#5a5c62', name=None, w=0.34, h=0.22):
@@ -649,8 +649,13 @@ def plate(name, c, r=0.24, col='#f2f0ea', rim='#3a5a9a', rot=(0, 0, 0), deco=Tru
     lathe(name, (0, 0, 0), [(r * 0.5, 0), (r * 0.62, 0.012), (r * 0.9, 0.03), (r, 0.05), (r * 0.97, 0.055), (0, 0.04)], toon('plate_' + col, col, hthr=0.82, nz=0.02), seg=28)
     ob = OBJS[-1]; ob.location = c; ob.rotation_euler = rot
     if deco:
-        torus(name + '_r', (0, 0, 0), r * 0.84, r * 0.035, emis('pdeco_' + rim, rim), seg=28, rs=4)
-        o2 = OBJS[-1]; o2.parent = ob; o2.location = (0, 0, 0.03)
+        md = emis('pdeco_' + rim, rim)
+        for (nm, rr0, rr1) in (('_r', 0.8, 0.9), ('_r2', 0.6, 0.63)):
+            disc(name + nm, (0, 0, 0), r * rr1, md, seg=40, r_in=r * rr0); o2 = OBJS[-1]; o2.parent = ob; o2.location = (0, 0, 0.058 if nm == '_r' else 0.045)
+        for k in range(6):
+            a = k * math.pi / 3
+            disc('%s_pt%d' % (name, k), (0, 0, 0), r * 0.09, md, seg=12); o2 = OBJS[-1]; o2.parent = ob; o2.location = (math.cos(a) * r * 0.22, math.sin(a) * r * 0.22, 0.043); o2.scale = (1.6, 0.8, 1); o2.rotation_euler = (0, 0, a)
+        disc(name + '_pc', (0, 0, 0), r * 0.08, md, seg=12); o2 = OBJS[-1]; o2.parent = ob; o2.location = (0, 0, 0.044)
 
 def plate_stack(name, c, n=8, r=0.22, col='#f2f0ea', rim='#3a5a9a'):
     c = V(c)
@@ -661,7 +666,7 @@ def bread(name, c, s=1.0, col='#4a2e1e', rot=0.0):
     sphere(name, c + V((0, 0, 0.09 * s)), 0.22 * s, toon('bread_' + col, col, nz=0.25, nsc=3, hthr=0.9), sc=(1.25, 0.8, 0.5), sub=3, disp=0.06, seed=3)
     piv(OBJS[-1]).rotation_euler = (0, 0, rot)
     for k in range(3):
-        box('%s_cut%d' % (name, k), c + V(((k - 1) * 0.11 * s, 0, 0.2 * s)), (0.03 * s, 0.26 * s, 0.03 * s), toon('crumb', '#a8845a'), rot=rot + 0.4)
+        box('%s_cut%d' % (name, k), c + V(((k - 1) * 0.11 * s, 0, 0.192 * s)), (0.022 * s, 0.17 * s, 0.012 * s), toon('crumb', '#9a7650'), rot=rot + 0.4)
 
 def bed4(name, c, rotz=0.0, w=2.1, l=2.4, wood='#3a2218', sheet='#dcd8d0', quilt='#4a5a7a', drape_col='#3a4462', post_h=2.7, canopy=True, curtains=True):
     """四柱床（局部：床头在 +y，床尾朝相机 -y）"""
@@ -704,7 +709,7 @@ def cheval(name, c, rotz=0.0, h=2.0, w=0.85, wood='#3a2014', glass='#4e5c78', gi
     disc(name + '_gl', (0, 0, 0), 1.0, toon('mirgl_' + glass, glass, hthr=0.9, nz=0.0, thr=0.3), seg=48, rot=(D(90), 0, 0)); g = OBJS[-1]; g.scale = (rx, 1, rz); g.location = (0, 0.01, cz)
     for k, (dx, ww) in enumerate(((-0.12, 0.09), (0.08, 0.04))):
         mkobj('%s_sh%d' % (name, k), [V((dx * rx * 4 - ww, -0.02, cz - rz * 0.5)), V((dx * rx * 4 + ww, -0.02, cz - rz * 0.5)), V((dx * rx * 4 + ww + 0.3, -0.02, cz + rz * 0.5)), V((dx * rx * 4 - ww + 0.3, -0.02, cz + rz * 0.5))],
-              [(0, 1, 2, 3)], emis('mirsheen', '#c8d8f0', alpha=0.22), nofs=True, recalc=False)
+              [(0, 1, 2, 3)], emis('mirsheen', '#c8d8f0', alpha=0.12), nofs=True, recalc=False)
     grp_xf(i0, M_at(c, rotz))
 
 def wall_mirror(name, c, rx=0.7, rz=0.95, frame='#c8962e', glass='#4a5670', rotz=0.0, crest=True):
@@ -716,7 +721,11 @@ def wall_mirror(name, c, rx=0.7, rz=0.95, frame='#c8962e', glass='#4a5670', rotz
     if crest:
         sphere(name + '_cr', (0, -0.02, rz + 0.12), 0.18, mg, sc=(1.4, 0.4, 0.8), sub=2)
         for s_ in (-1, 1): sphere('%s_crl%d' % (name, s_), (s_ * 0.26, -0.02, rz + 0.04), 0.1, mg, sc=(1.4, 0.4, 0.7), sub=1)
-    mkobj(name + '_sh', [V((-rx * 0.5, -0.03, -rz * 0.6)), V((-rx * 0.3, -0.03, -rz * 0.6)), V((rx * 0.1, -0.03, rz * 0.6)), V((-rx * 0.1, -0.03, rz * 0.6))], [(0, 1, 2, 3)], emis('mirsheen', '#c8d8f0', alpha=0.22), nofs=True, recalc=False)
+    for k, (x0, ww) in enumerate(((-0.55, 0.12), (-0.3, 0.04))):
+        mkobj('%s_sh%d' % (name, k), [V((rx * x0, -0.03, -rz * 0.55)), V((rx * (x0 + ww), -0.03, -rz * 0.55)), V((rx * (x0 + ww + 0.4), -0.03, rz * 0.55)), V((rx * (x0 + 0.4), -0.03, rz * 0.55))], [(0, 1, 2, 3)], emis('mirsheen2', '#c8d8f0', alpha=0.1), nofs=True, recalc=False)
+    for k in range(28):
+        a = 2 * math.pi * k / 28
+        sphere('%s_bd%d' % (name, k), (rx * 1.06 * math.cos(a), -0.06, rz * 1.06 * math.sin(a)), 0.045 * (1.6 if k % 7 == 0 else 1), mg, sub=1)
     grp_xf(i0, M_at(c, rotz))
 
 def fireplace(name, c, w=2.2, h=1.5, stone='#e0d8c8', lit=True, rotz=0.0, mantel_items=True):
@@ -756,7 +765,7 @@ def chandelier(name, c, r=0.9, tiers=2, lit=True, gold='#d0a040'):
                 sphere('%s_fl%d_%d' % (name, t, k), p + V((0, 0, 0.26)), 0.04, emis('chfl', '#fff0b0'), sc=(1, 1, 1.8), sub=1, nofs=True)
             for q in range(2):
                 sphere('%s_cr%d_%d_%d' % (name, t, k, q), p + V((0, 0, -0.1 - 0.08 * q)), 0.025, emis('crys', '#f8f4e8'), sub=1, nofs=True)
-    if lit: halo(name + '_h', c + V((0, -1.0, 0.2)), r * 3.2, '#ffd890', 0.35, 2.2)
+    if lit: halo(name + '_h', c + V((0, -1.0, 0.2)), r * 2.4, '#ffd890', 0.2, 2.2)
 
 def sofa(name, c, rotz=0.0, w=2.3, col='#7a1a20', wood='#3a1c10', tufted=True, gilt='#c8a040'):
     """切斯特菲尔德式沙发（局部：靠背在 +y，朝 -y）"""
@@ -881,9 +890,11 @@ def horse(name, c, s=1.0, col='#2a1e1a', mane='#120c0a', stride=0.0, face=1):
     """侧面马（简化体块，朝 +x）"""
     c = V(c); m = toon('horse_' + col, col, nz=0.08, hthr=0.82); mm = toon('mane_' + mane, mane)
     def P(x, z): return c + V((face * x * s, 0, z * s))
-    sphere(name + '_body', P(0, 1.45), 0.62 * s, m, sc=(1.75, 0.68, 0.75), sub=3)
-    cyl(name + '_neck', P(0.85, 1.6), P(1.35, 2.35), 0.3 * s, 0.2 * s, m, seg=12)
-    sphere(name + '_head', P(1.55, 2.25), 0.26 * s, m, sc=(1.7, 0.75, 0.75), sub=2); piv(OBJS[-1]).rotation_euler = (0, D(face * 35), 0)
+    sphere(name + '_body', P(0, 1.45), 0.62 * s, m, sc=(1.75, 0.72, 0.8), sub=3)
+    sphere(name + '_chest', P(0.75, 1.5), 0.48 * s, m, sub=2)
+    sphere(name + '_rump', P(-0.75, 1.52), 0.5 * s, m, sub=2)
+    cyl(name + '_neck', P(0.85, 1.6), P(1.35, 2.35), 0.36 * s, 0.22 * s, m, seg=12)
+    sphere(name + '_head', P(1.6, 2.2), 0.3 * s, m, sc=(1.75, 0.75, 0.8), sub=2); piv(OBJS[-1]).rotation_euler = (0, D(face * 35), 0)
     for k in range(2):
         lathe('%s_ear%d' % (name, k), P(1.3 + 0.05 * k, 2.55), [(0.05 * s, 0), (0.0, 0.18 * s)], m, seg=5)
     ribbon(name + '_mane', [P(0.8 + 0.06 * t, 1.85 + 0.65 * t / 9) + V((0, -0.05, 0)) for t in range(0, 10)], 0.22 * s, mm)
@@ -892,7 +903,7 @@ def horse(name, c, s=1.0, col='#2a1e1a', mane='#120c0a', stride=0.0, face=1):
         sw = 0.18 * math.sin(stride + ph)
         y = -0.18 if k % 2 == 0 else 0.18
         p0 = P(x, 1.15) + V((0, y * s, 0)); knee = P(x + sw * 0.5, 0.6) + V((0, y * s, 0)); foot = P(x + sw, 0.06) + V((0, y * s, 0))
-        cyl('%s_lu%d' % (name, k), p0, knee, 0.11 * s, 0.07 * s, m, seg=8); cyl('%s_ll%d' % (name, k), knee, foot, 0.07 * s, 0.06 * s, m, seg=8)
+        cyl('%s_lu%d' % (name, k), p0, knee, 0.16 * s, 0.09 * s, m, seg=8); sphere('%s_kn%d' % (name, k), knee, 0.09 * s, m, sub=1); cyl('%s_ll%d' % (name, k), knee, foot, 0.08 * s, 0.07 * s, m, seg=8)
         cyl('%s_hf%d' % (name, k), foot, foot + V((0, 0, 0.1 * s)), 0.08 * s, 0.07 * s, toon('hoof', '#121010'), seg=8)
     # 挽具
     mh = toon('harn', '#140e0c')
@@ -990,12 +1001,12 @@ def spreadsheet(name, c, w=4.0, h=2.25, rows=None, header=('姓名', '岗位', '
     c = V(c)
     box(name + '_bg', c + V((0, 0.01, 0)), (w, 0.01, h), emis('xl_bg', '#ffffff'))
     box(name + '_bar', c + V((0, -0.0, h / 2 - h * 0.05)), (w, 0.012, h * 0.1), emis('xl_bar', '#1f7a46'))
-    glyph(name + '_tt', '赔付核算表.xlsx - Excel', c + V((0, -0.012, h / 2 - h * 0.05)), h * 0.045, emis('xl_wt', '#ffffff'), font=font)
+    glyph(name + '_tt', '赔付核算表.xlsx  -  Excel', c + V((0, -0.012, h / 2 - h * 0.05)), h * 0.045, emis('xl_wt', '#ffffff'), font=font)
     box(name + '_rib', c + V((0, -0.0, h / 2 - h * 0.14)), (w, 0.012, h * 0.08), emis('xl_rib', '#f0f0f0'))
     for k, t in enumerate(('文件', '开始', '插入', '公式', '数据')):
-        glyph('%s_mn%d' % (name, k), t, c + V((-w / 2 + 0.3 + k * 0.42, -0.014, h / 2 - h * 0.14)), h * 0.035, emis('xl_mt', '#333333'), font=font)
+        glyph('%s_mn%d' % (name, k), t, c + V((-w / 2 + w * (0.07 + k * 0.1), -0.014, h / 2 - h * 0.14)), h * 0.035, emis('xl_mt', '#333333'), font=font)
     rows = rows or [('海莉叶', '上釉女工', '26', '300'), ('夏绿蒂', '制铅女工', '26', '300'), ('玛莉', '制铅女工', '26', '300'), ('拉佛缇', '制铅女工', '26', '300'), ('你', '打工人', '？', '？？？')]
-    top = h / 2 - h * 0.2; colw = [0.18, 0.28, 0.28, 0.12, 0.14]; rh = h * 0.1
+    top = h / 2 - h * 0.27; colw = [0.18, 0.28, 0.28, 0.12, 0.14]; rh = h * 0.1
     xs = [-w / 2]; [xs.append(xs[-1] + cw * w) for cw in colw]
     nrow = len(rows) + 2
     for r in range(nrow + 1):
@@ -1019,7 +1030,7 @@ def spreadsheet(name, c, w=4.0, h=2.25, rows=None, header=('姓名', '岗位', '
         for (dx, dz, ww, hh) in ((0, rh / 2, w - colw[0] * w, 0.02), (0, -rh / 2, w - colw[0] * w, 0.02)):
             box('%s_hb%.2f' % (name, dz), c + V((colw[0] * w / 2 + dx, -0.018, z + dz)), (ww, 0.006, hh), emis('xl_red', '#c81e1e'))
         box(name + '_sel', c + V((xs[4] + colw[4] * w / 2, -0.02, z)), (colw[4] * w, 0.006, rh), emis('xl_sel', '#c81e1e', alpha=0.18))
-    glyph(name + '_fx', 'fx   =年薪×10', c + V((-w / 2 + 0.9, -0.014, top + rh * 0.42)), rh * 0.38, emis('xl_mt', '#333333'), font=font, align='LEFT')
+    glyph(name + '_fx', 'fx   =年薪×10', c + V((-w / 2 + w * 0.03, -0.014, h / 2 - h * 0.225)), rh * 0.36, emis('xl_mt', '#333333'), font=font, align='LEFT')
 
 # ======================= 诡秘之主 gm1 场景（由 gm1_scene.py exec 载入） =======================
 # 人物站位：mid 层 y≈0、|x|≤3 留空（相机在 -Y 看 +Y）；相机高 1.5–1.8、lens 24–30 与 sxc 一致 → rig2 人物比例/地平线同 sxc。
@@ -1068,7 +1079,7 @@ def sc_tingen_street():
 
 def sc_newspaper():
     """晨间早餐桌俯拍：木桌 + 摊开的《廷根先驱报》慈善版 + 茶杯碟 + 方糖 + 金怀表 + 黄油刀。"""
-    camera((0, -2.4, 3.0), (0, 0.5, 0.7), lens=30)
+    camera((0, -1.25, 2.65), (0, 0.6, 0.72), lens=30)
     layer('far')
     box('np_floor', (0, 4, -1.0), (20, 20, 0.2), m_floor('#3a2418', ax='YX'))
     layer('mid')
@@ -1077,16 +1088,16 @@ def sc_newspaper():
     j = grp(); newspaper_geo('npp', 1.0)
     grp_xf(j, Matrix.Translation((-0.15, 0.55, 0.72)) @ Matrix.Rotation(D(-90), 4, 'X') @ Matrix.Rotation(D(4), 4, 'Y'))
     layer('fg')
-    cx = V((1.85, 0.4, 0.71))
+    cx = V((1.4, 0.05, 0.71))
     lathe('np_saucer', cx, [(0.0, 0), (0.25, 0.01), (0.34, 0.04), (0.0, 0.03)], toon('china', '#f4f2ec', hthr=0.85), seg=28)
     lathe('np_cup', cx + V((0, 0, 0.03)), [(0.08, 0), (0.17, 0.08), (0.2, 0.2), (0.19, 0.2), (0.0, 0.18)], toon('china', '#f4f2ec', hthr=0.85), seg=28)
     disc('np_tea', cx + V((0, 0, 0.215)), 0.18, toon('tea', '#7a3a1a', hthr=0.9), seg=24)
     torus('np_hdl', cx + V((0.22, 0, 0.14)), 0.06, 0.015, toon('china', '#f4f2ec', hthr=0.85), seg=16, rs=4, rot=(D(90), 0, 0))
     torus('np_band', cx + V((0, 0, 0.18)), 0.195, 0.008, m_gold(), seg=28, rs=4)
     j = grp(); pocket_watch_geo('npw', 0.5, open_lid=False)
-    grp_xf(j, Matrix.Translation((-1.95, 0.0, 0.73)) @ Matrix.Rotation(D(-80), 4, 'X'))
-    box('np_knife', (1.4, -0.35, 0.715), (0.7, 0.05, 0.01), toon('steel', '#b8bcc4', hthr=0.7), rot=D(20))
-    for k in range(3): box('np_sugar%d' % k, (2.4 + 0.1 * k, 1.0 + 0.08 * k, 0.74), (0.08, 0.08, 0.08), toon('sugar', '#f8f6f0', hthr=1), rot=0.3 * k)
+    grp_xf(j, Matrix.Translation((-1.35, -0.15, 0.73)) @ Matrix.Rotation(D(-80), 4, 'X') @ Matrix.Rotation(D(20), 4, 'Y'))
+    box('np_knife', (1.1, -0.4, 0.715), (0.7, 0.05, 0.01), toon('steel', '#b8bcc4', hthr=0.7), rot=D(20))
+    for k in range(3): box('np_sugar%d' % k, (1.7 + 0.1 * k, 0.75 + 0.08 * k, 0.74), (0.08, 0.08, 0.08), toon('sugar', '#f8f6f0', hthr=1), rot=0.3 * k)
 
 def sc_orphanage():
     """廷根孤儿院门口（阴天白日）：红砖两层楼 + 山墙招牌、铁栏+门、门前长桌发救济粮（黑面包筐/粥桶）。"""
@@ -1120,10 +1131,10 @@ def sc_orphanage():
     layer('fg')
     yf = -7.0
     gaslamp('ofl', (edge(0.84, yf), yf, -0.3), h=4.6, lit=False)
-    for k in range(3): lathe('ofsk%d' % k, (edge(-0.88, yf) + 0.5 * k, yf + 0.3 * k, -0.4), [(0.35, 0), (0.42, 0.5), (0.3, 0.95), (0.12, 1.05), (0.0, 1.05)], toon('sack', '#b8a07a', nz=0.2), seg=12)
+    for k in range(2): lathe('ofsk%d' % k, (edge(-0.97, yf) + 0.45 * k, yf + 0.3 * k, -0.55), [(0.26, 0), (0.32, 0.4), (0.22, 0.75), (0.09, 0.82), (0.0, 0.82)], toon('sack', '#b8a07a', nz=0.2), seg=12)
 
 def _bedroom(pref, paper, dado, floor, bedpos, bedrot, quilt, drape_col, win_x, win_glass, view, mirror_x=0.9, fire=False, frost=True, wardrobe_x=None, extra=None, Y1=6.0, fire_x=-3.5):
-    camera((0, -9, 1.6), (0, 10, 2.2), lens=25)
+    camera((0, -7.6, 1.6), (0, 10, 1.85), lens=24)
     room(pref, W=7.0, Y1=Y1, paper=paper, dado=dado, floor=floor, ceil='#1e222c', cornice='#c8c4bc')
     layer('far')
     j = grp(); curtain_window(pref + '_win', (0, 0, 0), w=1.7, h=2.6, glass=win_glass, drape_col=drape_col, frost=frost)
@@ -1150,8 +1161,12 @@ def _bedroom(pref, paper, dado, floor, bedpos, bedrot, quilt, drape_col, win_x, 
     yf = -5.5
     md = toon('cdr_' + drape_col, drape_col, lines=('X', 3.6, 0.2, 0.5), nz=0.1)
     drape(pref + '_fdr', edge(0.62, yf), edge(1.15, yf), 4.6, -0.4, yf, md, side_gather=0.6, folds=8)
-    cyl(pref + '_fst', (edge(-0.86, yf), yf, -1), (edge(-0.86, yf), yf, 1.1), 0.05, 0.05, m_gold('#9a7a3a'), seg=8)
-    lathe(pref + '_fsh', (edge(-0.86, yf), yf, 1.1), [(0.25, 0), (0.22, 0.05), (0.0, 0.05)], m_gold('#9a7a3a'), seg=12)
+    xf = edge(-0.8, yf)
+    side_table(pref + '_fst', (xf, yf, -0.25), r=0.42, h=0.95, top='#2a3040')
+    lathe(pref + '_fcs', (xf + 0.1, yf, 0.71), [(0.13, 0), (0.05, 0.05), (0.04, 0.22), (0.1, 0.25), (0.0, 0.26)], m_gold('#9a7a3a'), seg=12)
+    cyl(pref + '_fcw', (xf + 0.1, yf, 0.97), (xf + 0.1, yf, 1.15), 0.035, 0.035, toon('cdlw', '#f4eedc'), seg=8)
+    flame(pref + '_fcf', (xf + 0.1, yf, 1.16), 0.12, 0.05, seed=4, halo_r=0.8, halo_col='#ffb060', tongues=1)
+    for k in range(2): box('%s_fbk%d' % (pref, k), (xf - 0.15, yf + 0.05 * k, 0.74 + 0.06 * k), (0.4, 0.3, 0.06), toon('book_%d' % k, ('#3a1a1a', '#1a2a3a')[k]), rot=0.2 * k)
 
 def sc_bedroom():
     """德维尔爵士卧室（廷根）：深蓝绿条纹墙纸、四柱床（右）、立镜（中后，人物身后）、结霜高窗月光、冷壁炉、衣柜。阴冷蓝。"""
@@ -1185,14 +1200,15 @@ def sc_mirror():
     layer('mid')
     box('mr_floor', (0, 0, -0.1), (12, 8, 0.2), m_floor('#3a2418'), nofs=True)
     j = grp(); wall_mirror('mr_m', (0, 0, 0), rx=1.05, rz=1.38, frame='#b8902e', glass='#3a4a66', crest=True)
-    grp_xf(j, Matrix.Translation((0, 1.0, 1.75)))
-    box('mr_stand', (0, 1.2, 0.2), (2.6, 0.5, 0.4), m_wood('#2a1810'))
+    grp_xf(j, Matrix.Translation((0, 1.3, 1.85)))
+    box('mr_cons', (0, 1.25, 0.42), (2.6, 0.55, 0.08), m_wood('#2a1810'))
+    for s_ in (-1, 1): lathe('mr_cl%d' % s_, (s_ * 1.1, 1.25, 0), [(0.06, 0), (0.08, 0.2), (0.04, 0.38), (0.0, 0.38)], m_wood('#2a1810'), seg=8)
     layer('fg')
-    lathe('mr_cdl', (-1.75, -1.6, 0.6), [(0.16, 0), (0.05, 0.06), (0.04, 0.5), (0.1, 0.55), (0.0, 0.57)], m_gold('#b8903a'), seg=12)
-    cyl('mr_cdlw', (-1.75, -1.6, 1.17), (-1.75, -1.6, 1.42), 0.04, 0.04, toon('cdlw', '#f4eedc'), seg=8)
-    flame('mr_cf', (-1.75, -1.6, 1.43), 0.13, 0.05, seed=2, halo_r=0.9, halo_col='#ffb060', tongues=1)
+    lathe('mr_cdl', (-1.25, -1.6, 0.6), [(0.16, 0), (0.05, 0.06), (0.04, 0.5), (0.1, 0.55), (0.0, 0.57)], m_gold('#b8903a'), seg=12)
+    cyl('mr_cdlw', (-1.25, -1.6, 1.17), (-1.25, -1.6, 1.42), 0.04, 0.04, toon('cdlw', '#f4eedc'), seg=8)
+    flame('mr_cf', (-1.25, -1.6, 1.43), 0.13, 0.05, seed=2, halo_r=0.9, halo_col='#ffb060', tongues=1)
     md = toon('cdr_#2a3450', '#2a3450', lines=('X', 3.6, 0.2, 0.5), nz=0.1)
-    drape('mr_dr', 1.7, 2.8, 3.4, -0.5, -1.2, md, side_gather=0.5, folds=8)
+    drape('mr_dr', 1.2, 2.0, 3.4, -0.5, -1.4, md, side_gather=0.5, folds=8)
 
 def sc_dreamfog():
     """梦境灰雾：无边灰白雾海、雾中浮现的模糊工厂烟囱剪影、地面雾层、远处一缕冷光。"""
@@ -1206,10 +1222,12 @@ def sc_dreamfog():
     mcm = toon('dfc_cm', '#b8bac2', nz=0.15, nsc=0.8, hthr=1, thr=0.4)
     for k, (x, y, s) in enumerate(((-9, 8, 2.4), (9, 9, 2.6), (-14, 16, 3.2), (14, 18, 3.4), (-5, 22, 2.6), (6, 26, 2.8))):
         cloud('dfm%d' % k, (x, y, 0.2), s, mcm, seed=k + 320, n=6, flat=0.4)
+    for ob in OBJS:
+        if ob.type == 'META' and ob.name not in NOFS.objects: NOFS.objects.link(ob)
     layer('fg')
     yf = -6.5; mfg = toon('dfc_fg', '#a8aab2', nz=0.15, nsc=0.8, hthr=1, thr=0.4)
     for k, (fx, z, s) in enumerate(((-0.95, -1.6, 2.2), (0.95, -1.8, 2.4), (-0.6, -2.4, 1.6), (0.65, -2.5, 1.5))):
-        cloud('dff%d' % k, (edge(fx, yf), yf, z), s, mfg, seed=k + 340, n=7, flat=0.45)
+        cloud('dff%d' % k, (edge(fx, yf), yf, z), s, mfg, seed=k + 340, n=7, flat=0.45); NOFS.objects.link(OBJS[-1])
 
 def sc_factory():
     """铅白工厂车间：高大砖墙+铸铁桁架天窗、后部瓶形窑炉、铅白缸/桶、长工作台与白粉堆、蒸汽管道、天轴皮带、悬链。灰白粉尘。"""
@@ -1272,7 +1290,7 @@ def sc_factory():
     layer('fg')
     yf = -6.8
     for k in range(3): barrel('f_fb%d' % k, (edge(-0.92, yf) + k * 0.9, yf + (k % 2) * 0.6, -0.8), r=0.55, h=1.4, col='#6a5a44', top='#f2f2ec' if k != 1 else None, lid=(k == 1))
-    pipe('f_fp', [(edge(1.1, yf), yf + 0.5, 3.0), (edge(0.72, yf), yf + 0.5, 3.0), (edge(0.72, yf), yf + 0.5, -2)], r=0.3, col='#5a4e44')
+    pipe('f_fp', [(edge(1.1, yf), yf + 0.5, 3.4), (edge(0.9, yf), yf + 0.5, 3.4), (edge(0.9, yf), yf + 0.5, -2)], r=0.16, col='#5a4e44')
     bucket('f_fbk', (edge(0.86, yf), yf - 0.2, -0.6), r=0.4, h=0.55, col='#7a7a78', fill='#eeeee8')
 
 def sc_glaze():
@@ -1313,7 +1331,6 @@ def sc_glaze():
         cyl('gz_lc%d' % s_, (s_ * 3, 2, 4.6), (s_ * 3, 2, 3.3), 0.015, 0.015, m_iron(), seg=4, smooth=False)
         lathe('gz_lamp%d' % s_, (s_ * 3, 2, 3.0), [(0.4, 0), (0.12, 0.3), (0.0, 0.32)], toon('lshade', '#3a4a3a', hthr=0.8), seg=16)
         sphere('gz_lb%d' % s_, (s_ * 3, 2, 3.02), 0.1, emis('lbulb', '#ffe0a0'), sub=1, nofs=True)
-    for k in range(3): halo('gz_haze%d' % k, (-4 + k * 4, 3.0, 2.0), 4.0, '#f0eee6', 0.12, 1.6)
     layer('fg')
     yf = -5.5
     j = grp(); plate_stack('gz_fps', (0, 0, 0), n=12, r=0.32)
@@ -1384,7 +1401,7 @@ def sc_slum_home():
     bucket('sl_drip', (2.6, 1.6, 0), r=0.24, h=0.32, col='#6a6a68', fill='#4a5058')
     layer('fg')
     yf = -4.2
-    for k in range(3): box('sl_fbd%d' % k, (edge(-0.85, yf) + 0.15 * k, yf + 0.2 * k, 0.3 + 0.4 * k), (1.6, 0.06, 0.25), m_wood('#5a4634'), rot=0.2 + 0.15 * k)
+    for k in range(3): box('sl_fbd%d' % k, (edge(-1.0, yf) + 0.1 * k, yf + 0.2 * k, -0.6 + 0.28 * k), (1.1, 0.06, 0.2), m_wood('#5a4634'), rot=0.2 + 0.15 * k)
     drape('sl_fcur', edge(0.55, yf), edge(1.1, yf), 3.9, 0.0, yf + 0.3, toon('slcurt', '#7a7262', lines=('X', 2.5, 0.2, 0.45), nz=0.2), side_gather=0.6)
 
 def sc_road():
@@ -1402,7 +1419,7 @@ def sc_road():
         y = -14 + i * 4.5; x = 1.5 * math.sin(y * 0.03); w = 2.6
         vs += [V((x - w, y, 0.03)), V((x + w, y, 0.03))]
         if i: f.append((2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i))
-    mkobj('rd_path', vs, f, toon('rd_path', '#8a7a64', nz=0.15, nsc=0.6, hthr=1, thr=0.4, lines=('X', 1.1, 0.1, 0.35)), nofs=True, recalc=False)
+    mkobj('rd_path', vs, f, toon('rd_path', '#8a7a64', nz=0.15, nsc=0.6, hthr=1, thr=0.4, lines=('X', 0.7, 0.05, 0.18)), nofs=True, recalc=False)
     ms = toon('drystone', '#7a7670', nz=0.2)
     for s_ in (-1, 1):
         for i in range(36):
@@ -1424,7 +1441,7 @@ def sc_road():
 
 def sc_street_fall():
     """街边倒地处（清晨）：近景石板人行道（中央留出倒地位），路缘外横向石子马路（马车道具从此横穿），对街连排店铺+熄灭的煤气灯，晨雾。"""
-    camera((0, -10, 1.5), (0, 20, 1.9), lens=26)
+    camera((0, -8, 2.3), (0, 20, 2.2), lens=24)
     layer('far')
     skyline('sf_sk', -60, 60, 60, 10, 18, '#7a8090', seed=41, chim=0.8)
     layer('mid')
@@ -1448,7 +1465,7 @@ def sc_street_fall():
     layer('fg')
     yf = -6.5
     railing_iron('sf_fr', (edge(-1.2, yf), yf, -0.4), (edge(-0.55, yf), yf + 0.2, -0.4), h=1.3)
-    for k in range(2): box('sf_fcr%d' % k, (edge(0.82, yf) + 0.3 * k, yf + 0.3 * k, -0.6 + 0.65 * k), (0.8, 0.8, 0.65), toon('crate', '#5a4428', lines=('X', 3, 0.1, 0.5)), rot=0.15 * k)
+    for k in range(2): box('sf_fcr%d' % k, (edge(0.95, yf) + 0.3 * k, yf + 0.3 * k, -0.4 + 0.5 * k), (0.6, 0.6, 0.5), toon('crate', '#5a4428', lines=('X', 3, 0.1, 0.5)), rot=0.15 * k)
 
 def sc_drawing_room():
     """德维尔豪宅客厅：金红锦缎墙纸、白大理石壁炉（燃）+其上镀金大镜、水晶吊灯、两侧金帘高窗、对放红丝绒沙发、油画、棕榈盆栽、大地毯。中央留人。"""
@@ -1480,14 +1497,10 @@ def sc_drawing_room():
     drape('dr_fdl', edge(-1.15, yf), edge(-0.62, yf), 5.0, -0.4, yf, md, side_gather=0.6, folds=8)
     j = grp(); drape('dr_fdr', -0.5, 0.5, 5.0, -0.4, 0, md, side_gather=0.6, folds=8)
     grp_xf(j, Matrix.Translation((edge(0.88, yf), yf, 0)) @ Matrix.Scale(-1, 4, V((1, 0, 0))))
-    lathe('dr_fcdl', (edge(0.78, yf), yf + 0.4, -0.3), [(0.25, 0), (0.06, 0.1), (0.05, 1.3), (0.14, 1.4), (0.0, 1.42)], m_gold(), seg=12)
-    for k in range(3):
-        cyl('dr_fcd%d' % k, (edge(0.78, yf) + (k - 1) * 0.22, yf + 0.4, 1.12 + 0.1 * (k == 1)), (edge(0.78, yf) + (k - 1) * 0.22, yf + 0.4, 1.42 + 0.1 * (k == 1)), 0.035, 0.035, toon('cdlw', '#f4eedc'), seg=8)
-        flame('dr_fcf%d' % k, (edge(0.78, yf) + (k - 1) * 0.22, yf + 0.4, 1.43 + 0.1 * (k == 1)), 0.12, 0.05, seed=k, halo_r=0.7, halo_col='#ffb060', tongues=1)
 
 def sc_clinic():
     """诊所：淡灰绿墙、白铁病床（右）、药柜玻璃瓶、医生书桌+台灯+听诊器、折叠屏风、窗（冷白）。"""
-    camera((0, -9, 1.6), (0, 10, 2.1), lens=25)
+    camera((0, -7.4, 1.6), (0, 10, 1.9), lens=24)
     room('cl', W=7.0, Y1=6.0, paper='#8a9a8e', stripe=0.12, dado='#5a6a60', floor='#5a5048', ceil='#6a6e6a', cornice='#d8d8d0',
          floor_m=toon('cl_fl', '#6a6458', nz=0.08, hthr=1, thr=0.4, brick=dict(ax='XY', scale=1.0, w=0.6, h=0.6, mortar=0.008, var=0.88, mc=0.7)))
     layer('far')
@@ -1518,8 +1531,8 @@ def sc_clinic():
         box('cl_scr%d' % k, (2.0 + k * 0.62, 1.6, 0.95), (0.6, 0.05, 1.8), toon('clscr', '#d8d4c4', lines=('Z', 3, 0.06, 0.6)), rot=0.25 if k % 2 else -0.25)
     layer('fg')
     yf = -5.4
-    lathe('cl_fstand', (edge(-0.85, yf), yf, -0.4), [(0.3, 0), (0.04, 0.1), (0.03, 1.8), (0.0, 1.8)], toon('steel', '#b8bcc4', hthr=0.7), seg=10)
-    lathe('cl_fbasin', (edge(-0.85, yf), yf, 1.4), [(0.1, 0), (0.35, 0.15), (0.0, 0.12)], mi, seg=20)
+    drape('cl_fcur', edge(0.62, yf), edge(1.15, yf), 4.6, -0.4, yf, toon('clcurt', '#e4e2da', lines=('X', 3.2, 0.2, 0.3), nz=0.05), side_gather=0.6, folds=8)
+    cyl('cl_frail', (edge(0.4, yf), yf, 4.62), (edge(1.2, yf), yf, 4.62), 0.03, 0.03, toon('steel', '#b8bcc4', hthr=0.7), seg=6)
 
 def sc_office():
     """结尾·现代办公室（夜）：玻璃幕墙外城市灯窗、吸顶长条灯、隔断工位成排、右前大显示器亮着 Excel 表格（人名/赔付 300）。"""
@@ -1545,8 +1558,7 @@ def sc_office():
         for q in range(-3, 4):
             if r == 0 and abs(q) <= 1: continue
             office_desk('of_d%d_%d' % (r, q), (q * 2.1, 1.0 + r * 1.9, 0), monitor=True, scr=('#bfe0ff', '#d8ecd8', '#cfd8ff')[(r + q) % 3])
-    layer('fg')
-    # 右前大显示器：Excel
+    # 右前大显示器：Excel（mid 层，保持清晰）
     mc = V((2.3, -4.2, 0))
     box('of_fdesk', mc + V((0.2, 0.2, 0.74)), (3.0, 1.3, 0.06), toon('odesk', '#d8d4cc', hthr=0.9))
     box('of_fmon', mc + V((0, 0.4, 1.38)), (1.56, 0.06, 0.95), toon('omon', '#1a1c22'))
@@ -1556,6 +1568,10 @@ def sc_office():
     box('of_fkb', mc + V((-0.1, -0.1, 0.78)), (0.7, 0.2, 0.02), toon('okb', '#2a2c32'))
     lathe('of_fmug', mc + V((0.85, -0.05, 0.77)), [(0.06, 0), (0.065, 0.16), (0.0, 0.15)], toon('mug', '#e8e4dc'), seg=12)
     halo('of_fglow', mc + V((0, 0.2, 1.38)), 1.6, '#bfe0ff', 0.25, 2.0)
+    layer('fg')
+    yf = -6.0
+    lathe('of_fplant', (edge(-0.9, yf), yf, -0.3), [(0.3, 0), (0.36, 0.7), (0.0, 0.7)], toon('opot', '#e8e4dc'), seg=14)
+    palm('of_fpalm', (edge(-0.9, yf), yf, 0.2), h=1.6, leaf='#2a4a3a')
 
 SCENES = dict(tingen_street=sc_tingen_street, newspaper=sc_newspaper, orphanage=sc_orphanage, bedroom=sc_bedroom, villa_bedroom=sc_villa_bedroom,
               backlund_bedroom=sc_backlund_bedroom, mirror=sc_mirror, dreamfog=sc_dreamfog, factory=sc_factory, glaze=sc_glaze, slum_home=sc_slum_home,
