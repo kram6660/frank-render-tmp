@@ -107,7 +107,7 @@ def pocket_watch_geo(n, s=1.0, open_lid=True, chain=True):
         sphere(n + '_fob', V((R * 0.15 + 1.3 * s, 0, R + 0.1 * s)), 0.07 * s, mg, sub=2)
 
 def p_newspaper():
-    pcam(2.2, 0, tilt=4, lens=50)
+    pcam(2.6, 0, tilt=4, lens=50)
     newspaper_geo('np', 1.0)
 
 def p_pocket_watch():
@@ -232,7 +232,7 @@ def p_dove_crest():
             sphere('dc_lf%d_%d' % (sd, k), (0, 0, 0), 0.09, toon('laurel', '#c8a040', thr=0.4), sc=(1.6, 0.3, 0.6), sub=1); ob = OBJS[-1]; ob.rotation_euler = (0, -a + math.pi / 2, 0); ob.location = p_
 
 def p_sickbed():
-    pcam(2.0, 0.6, tilt=14)
+    pcam(2.7, 0.5, tilt=16)
     j = grp()
     mi = toon('enamel', '#e8e8e4', hthr=0.9)
     for i in (-1, 1):
@@ -304,11 +304,11 @@ def p_contract():
     pcam(2.4, 0, tilt=2, lens=50)
     _paper('ct_p', 1.6, 2.1, col='#e8dcbc')
     ink = emis('ct_ink', '#1e1814'); red = emis('ct_red', '#9a1e1a')
-    glyph('ct_t', '雇佣契约', (0, -0.09, 0.82), 0.16, ink, font='cjkb')
+    glyph('ct_t', '雇佣契约', (0, -0.09, 0.8), 0.22, ink, font='cjkb')
     glyph('ct_t2', 'DEWELL & CO.  ·  CONTRACT OF SERVICE', (0, -0.09, 0.66), 0.045, ink, font='serif')
     _textlines('ct_l1', -0.62, 0.62, 0.5, 6, 0.06, seed=1)
-    glyph('ct_w', '周薪：十苏勒', (-0.25, -0.09, 0.05), 0.11, ink, font='cjkb')
-    torus('ct_ring', (-0.25, -0.1, 0.05), 1.0, 0.012, red, seg=40, rs=4, rot=(D(90), 0, 0)); piv(OBJS[-1]).scale = (0.42, 1, 0.12)
+    glyph('ct_w', '周薪：十苏勒', (-0.2, -0.09, 0.05), 0.15, ink, font='cjkb')
+    torus('ct_ring', (-0.25, -0.1, 0.05), 1.0, 0.012, red, seg=40, rs=4, rot=(D(90), 0, 0)); piv(OBJS[-1]).scale = (0.55, 1, 0.14)
     glyph('ct_r', '严重头疼者须离岗，当日不计薪', (0, -0.09, -0.12), 0.06, ink, font='cjk')
     _textlines('ct_l2', -0.62, 0.62, -0.25, 6, 0.06, seed=2)
     glyph('ct_sg', '立约人：', (-0.45, -0.09, -0.72), 0.06, ink, font='cjk')
@@ -329,21 +329,21 @@ def _book(n, lt, rt, ll, rl):
         f = [(i, i + 1, nx + 2 + i, nx + 1 + i) for i in range(nx)]
         mkobj('%s_pg%d' % (n, s_), vs, f, toon('page', '#efe6cc', shade='#c8b890', thr=0.3, hthr=1), smooth=True, recalc=False)
     ink = emis('bk_ink', '#2a2018')
-    glyph(n + '_lt', lt, (-0.6, -0.1, 0.62), 0.11, ink, font='cjkb'); glyph(n + '_rt', rt, (0.6, -0.1, 0.62), 0.11, ink, font='cjkb')
+    glyph(n + '_lt', lt, (-0.6, -0.1, 0.6), 0.16, ink, font='cjkb'); glyph(n + '_rt', rt, (0.6, -0.1, 0.6), 0.16, ink, font='cjkb')
     for side, lines in ((-1, ll), (1, rl)):
         for r, (a, b) in enumerate(lines):
-            glyph('%s_a%d_%d' % (n, side, r), a, (side * 0.6 - 0.42, -0.1, 0.4 - r * 0.16), 0.07, ink, font='cjk', align='LEFT')
-            glyph('%s_b%d_%d' % (n, side, r), b, (side * 0.6 + 0.42, -0.1, 0.4 - r * 0.16), 0.07, emis('bk_red', '#8a1e1a') if ('300' in b or '=' in b) else ink, font='cjk', align='RIGHT')
-            box('%s_rl%d_%d' % (n, side, r), (side * 0.6, -0.095, 0.33 - r * 0.16), (0.9, 0.003, 0.004), emis('bk_rule', '#b8a888'))
+            glyph('%s_a%d_%d' % (n, side, r), a, (side * 0.6 - 0.46, -0.1, 0.38 - r * 0.17), 0.1, ink, font='cjk', align='LEFT')
+            glyph('%s_b%d_%d' % (n, side, r), b, (side * 0.6 + 0.46, -0.1, 0.38 - r * 0.17), 0.1, emis('bk_red', '#8a1e1a') if ('300' in b or '=' in b) else ink, font='cjk', align='RIGHT')
+            box('%s_rl%d_%d' % (n, side, r), (side * 0.6, -0.095, 0.3 - r * 0.17), (0.96, 0.003, 0.004), emis('bk_rule', '#b8a888'))
     box(n + '_rib', (0.05, -0.11, -0.3), (0.03, 0.004, 1.0), toon('ribbon', '#8a1e1a'))
 
 def p_charity_ledger():
-    pcam(2.0, 0, tilt=50, lens=50)
+    pcam(2.1, 0, tilt=8, lens=50)
     _book('cl', '慈善基金', '支出', [('孤儿院', '200 镑'), ('救济粮', '80 镑'), ('报纸鸣谢', '15 镑'), ('工人医疗', '0 镑'), ('防尘设备', '——')],
           [('安葬费垫付', '3 镑'), ('海莉叶家属', '300 镑'), ('', ''), ('合计', '598 镑')])
 
 def p_ledger():
-    pcam(2.0, 0, tilt=50, lens=50)
+    pcam(2.1, 0, tilt=8, lens=50)
     _book('lg', '赔偿核算', '海莉叶', [('年薪', '26 镑'), ('× 年限', '10 年'), ('小计', '260 镑'), ('凑整', '= 300 镑')], [('工龄', '2 年'), ('岗位', '上釉'), ('死因', '头疼'), ('结清', '300 镑')])
 
 def p_banknotes():
@@ -447,12 +447,12 @@ def p_factory_sign():
 def p_rule_board():
     """工厂守则木牌"""
     pcam(2.6, 0, tilt=0, lens=50)
-    box('rb_b', (0, 0, 0), (1.9, 0.08, 2.3), toon('rb_wd', '#6a4a2e', lines=('Z', 6, 0.05, 0.35)), bevel=0.03)
+    box('rb_b', (0, 0, 0), (1.9, 0.08, 2.3), toon('rb_wd', '#6a4a2e', hthr=1, lines=('Z', 6, 0.05, 0.35)), bevel=0.03)
     box('rb_pp', (0, -0.05, -0.05), (1.6, 0.02, 1.85), toon('paper_#e8dcbc', '#e8dcbc', hthr=1))
     ink = emis('ct_ink', '#1e1814'); red = emis('ct_red', '#9a1e1a')
-    glyph('rb_t', '工厂守则', (0, -0.07, 0.72), 0.2, ink, font='cjkb')
+    glyph('rb_t', '工厂守则', (0, -0.07, 0.7), 0.26, ink, font='cjkb')
     for k, t in enumerate(('一、严重头疼者必须离岗', '二、离岗当日不计工钱', '三、迟到一刻钟扣半日', '四、不得私带工料出厂')):
-        glyph('rb_l%d' % k, t, (-0.7, -0.07, 0.38 - k * 0.24), 0.09, red if k == 0 else ink, font='cjk', align='LEFT')
+        glyph('rb_l%d' % k, t, (-0.72, -0.07, 0.36 - k * 0.26), 0.12, red if k == 0 else ink, font='cjk', align='LEFT')
     glyph('rb_s', '—— 德维尔工厂 ——', (0.2, -0.07, -0.75), 0.07, ink, font='cjk')
     for s_ in (-1, 1): sphere('rb_n%d' % s_, (s_ * 0.85, -0.06, 1.05), 0.04, m_iron(), sub=1)
     cyl('rb_cord', (-0.85, -0.04, 1.05), (0, -0.04, 1.45), 0.012, 0.012, toon('rope', '#8a7050'), seg=4); cyl('rb_cord2', (0.85, -0.04, 1.05), (0, -0.04, 1.45), 0.012, 0.012, toon('rope', '#8a7050'), seg=4)
@@ -512,29 +512,34 @@ def p_white_sheet():
     """白布盖着的人形（停尸）"""
     pcam(1.6, 0.2, tilt=32)
     def zf(x, y):
-        body = 0.22 * math.exp(-((y) / 0.32) ** 4) * (1 if -0.85 < x < 0.75 else 0)
-        head = 0.24 * math.exp(-(((x - 0.88) / 0.14) ** 2 + (y / 0.13) ** 2))
-        feet = 0.26 * math.exp(-(((x + 0.9) / 0.08) ** 2 + ((abs(y) - 0.12) / 0.07) ** 2))
-        chest = 0.06 * math.exp(-(((x - 0.35) / 0.3) ** 2))
-        edge_ = 0.02 * noise.noise(V((x * 4, y * 4, 0)))
-        return max(body + chest * (abs(y) < 0.3), head, feet) + edge_
+        inb = 1 if -0.9 < x < 0.78 else math.exp(-((min(abs(x + 0.9), abs(x - 0.78))) / 0.08) ** 2)
+        body = 0.34 * math.exp(-(abs(y) / 0.3) ** 3) * inb
+        chest = 0.08 * math.exp(-(((x - 0.35) / 0.28) ** 2)) * math.exp(-(y / 0.25) ** 2)
+        head = 0.32 * math.exp(-(((x - 0.95) / 0.15) ** 2 + (y / 0.14) ** 2))
+        feet = 0.4 * math.exp(-(((x + 0.95) / 0.09) ** 2 + ((abs(y) - 0.12) / 0.08) ** 2))
+        hang = -0.25 * max(0, abs(y) - 0.42) / 0.18
+        fold = 0.025 * math.sin(x * 14 + y * 3) * (abs(y) > 0.3)
+        return max(body + chest, head, feet) + hang + fold + 0.015 * noise.noise(V((x * 4, y * 4, 0)))
     grid('ws', -1.2, 1.2, -0.6, 0.6, 60, 30, zf, toon('sheetw', '#eceae4', hthr=0.95, thr=0.42, lines=('Y', 2.4, 0.05, 0.2)), smooth=True)
 
 def p_worn_boots():
-    pcam(1.1, 0.2, tilt=16)
-    ml = toon('leather', '#4a3426', nz=0.15, nsc=4, hthr=0.82); ms = toon('sole', '#1e1814')
-    for k, (x, rz, tip) in enumerate(((-0.25, 0.3, 0.0), (0.25, -0.5, 1.0))):
+    """磨破的女式短靴一双（一只立、一只歪倒），鞋尖破洞、泥点"""
+    pcam(1.1, 0.2, tilt=14)
+    ml = toon('leather', '#4a3426', nz=0.15, nsc=4, hthr=0.9); ms = toon('sole', '#1e1814')
+    for k, (x, rz, tip) in enumerate(((-0.28, D(75), 0), (0.3, D(-105), 1))):
         j = grp()
-        box('wb_sole%d' % k, (0, 0.0, 0.02), (0.13, 0.36, 0.04), ms, bevel=0.02)
-        sphere('wb_toe%d' % k, (0, -0.08, 0.08), 0.1, ml, sc=(0.7, 1.4, 0.6), sub=2, disp=0.08, seed=k)
-        cyl('wb_shaft%d' % k, (0, 0.09, 0.04), (0.0, 0.11, 0.38), 0.075, 0.07, ml, seg=14)
-        torus('wb_top%d' % k, (0, 0.11, 0.38), 0.07, 0.012, ml, seg=16, rs=4)
-        for q in range(4): box('wb_lace%d%d' % (k, q), (0, 0.02 + 0.03 * q, 0.15 + 0.06 * q), (0.08, 0.005, 0.01), toon('lace', '#8a7a64'))
-        sphere('wb_hole%d' % k, (0.04, -0.15, 0.06), 0.02, toon('hole', '#d8c8a8'), sub=1)
+        box('wb_sole%d' % k, (0, 0.0, 0.02), (0.14, 0.4, 0.04), ms, bevel=0.02)
+        box('wb_heel%d' % k, (0, 0.14, 0.05), (0.12, 0.1, 0.08), ms, bevel=0.01)
+        sphere('wb_toe%d' % k, (0, -0.05, 0.07), 0.11, ml, sc=(0.62, 1.55, 0.55), sub=2, disp=0.08, seed=k)
+        cyl('wb_shaft%d' % k, (0, 0.1, 0.05), (0.0, 0.12, 0.42), 0.08, 0.075, ml, seg=14)
+        sphere('wb_inst%d' % k, (0, 0.04, 0.14), 0.09, ml, sc=(0.85, 1.2, 0.9), sub=2)
+        torus('wb_top%d' % k, (0, 0.12, 0.42), 0.075, 0.012, ml, seg=16, rs=4)
+        for q in range(5): box('wb_lace%d%d' % (k, q), (0, 0.04 + 0.02 * q, 0.17 + 0.05 * q), (0.09, 0.006, 0.01), toon('lace', '#8a7a64'))
+        sphere('wb_hole%d' % k, (0.05, -0.17, 0.07), 0.025, toon('hole', '#d8c8a8'), sub=1)
         M = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(rz, 4, 'Z')
-        if tip: M = M @ Matrix.Translation((0, 0, 0.07)) @ Matrix.Rotation(D(-80), 4, 'Y')
+        if tip: M = M @ Matrix.Translation((0.08, 0, 0.0)) @ Matrix.Rotation(D(80), 4, 'Y')
         grp_xf(j, M)
-    for k in range(3): sphere('wb_mud%d' % k, (-0.2 + 0.2 * k, -0.15, 0.0), 0.06, toon('mud', '#5a4a38'), sc=(1.4, 1, 0.2), sub=1)
+    for k in range(3): sphere('wb_mud%d' % k, (-0.2 + 0.2 * k, -0.2, 0.0), 0.06, toon('mud', '#5a4a38'), sc=(1.4, 1, 0.2), sub=1)
 
 PROPS = dict(newspaper=p_newspaper, pocketwatch=p_pocket_watch, money_bag=p_money_bag, cash_pile=p_cash_pile, revolver=p_revolver, mirror_frame=p_mirror_frame,
              cheval_mirror=p_cheval_mirror, porcelain_plate=p_porcelain_plate, glaze_bucket=p_glaze_bucket, lead_bucket=p_lead_bucket, black_bread=p_black_bread,
