@@ -280,10 +280,269 @@ def p_orphan_bread_basket():
     torus('ob_rim', (0, 0, 0.3), 0.48, 0.03, toon('basket2', '#8a6438'), seg=24, rs=5)
     for q in range(5): bread('ob_br%d' % q, (-0.2 + 0.1 * q, (-1) ** q * 0.12, 0.25 + 0.05 * (q % 2)), 0.8, rot=q * 0.7)
 
-PROPS = dict(newspaper=p_newspaper, pocket_watch=p_pocket_watch, money_bag=p_money_bag, cash_pile=p_cash_pile, revolver=p_revolver, mirror_frame=p_mirror_frame,
+
+# ---------------- 第二批：按 D/asset_needs.json props key 补齐 ----------------
+def _paper(n, W, H, col='#ece2c8', curl=0.04):
+    nx, ny = 10, 12; vs = []; f = []
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            u = i / nx - 0.5; v = j / ny - 0.5
+            vs.append(V((u * W, curl * math.sin(v * 3 + 0.5) + 0.5 * curl * (2 * u) ** 2, v * H)))
+    for j in range(ny):
+        for i in range(nx):
+            a = j * (nx + 1) + i; f.append((a, a + 1, a + nx + 2, a + nx + 1))
+    return mkobj(n, vs, f, toon('paper_' + col, col, shade=cmul(col, '#a89a80', 0.9), thr=0.3, hthr=1, nz=0.05, nsc=3), smooth=True, recalc=False)
+
+def _textlines(n, x0, x1, z0, nrow, dz, y=-0.08, col='#7a7466', w=0.01, seed=0):
+    rr = random.Random(seed); m = emis('tl_' + col, col)
+    for r in range(nrow):
+        L = (x1 - x0) * (rr.uniform(0.55, 1.0) if r % 5 == 4 else 1.0)
+        box('%s_%d' % (n, r), (x0 + L / 2, y, z0 - r * dz), (L, 0.004, w), m)
+
+def p_contract():
+    """十苏勒卖身契：雇佣契约（标题、条款灰线、周薪十苏勒红圈、手印/叉签名、火漆印）"""
+    pcam(2.4, 0, tilt=2, lens=50)
+    _paper('ct_p', 1.6, 2.1, col='#e8dcbc')
+    ink = emis('ct_ink', '#1e1814'); red = emis('ct_red', '#9a1e1a')
+    glyph('ct_t', '雇佣契约', (0, -0.09, 0.82), 0.16, ink, font='cjkb')
+    glyph('ct_t2', 'DEWELL & CO.  ·  CONTRACT OF SERVICE', (0, -0.09, 0.66), 0.045, ink, font='serif')
+    _textlines('ct_l1', -0.62, 0.62, 0.5, 6, 0.06, seed=1)
+    glyph('ct_w', '周薪：十苏勒', (-0.25, -0.09, 0.05), 0.11, ink, font='cjkb')
+    torus('ct_ring', (-0.25, -0.1, 0.05), 1.0, 0.012, red, seg=40, rs=4, rot=(D(90), 0, 0)); piv(OBJS[-1]).scale = (0.42, 1, 0.12)
+    glyph('ct_r', '严重头疼者须离岗，当日不计薪', (0, -0.09, -0.12), 0.06, ink, font='cjk')
+    _textlines('ct_l2', -0.62, 0.62, -0.25, 6, 0.06, seed=2)
+    glyph('ct_sg', '立约人：', (-0.45, -0.09, -0.72), 0.06, ink, font='cjk')
+    for s_ in (-1, 1): cyl('ct_x%d' % s_, (-0.15, -0.09, -0.64 + s_ * 0.06), (0.05, -0.09, -0.64 - s_ * 0.06), 0.008, 0.008, ink, seg=4, smooth=False)
+    box('ct_sl', (-0.05, -0.085, -0.76), (0.4, 0.004, 0.006), ink)
+    lathe('ct_seal', (0, 0, 0), [(0.0, 0), (0.13, 0.0), (0.15, 0.02), (0.12, 0.04), (0.0, 0.05)], toon('wax', '#a01c1c', hthr=0.85), seg=18); ob = OBJS[-1]; ob.rotation_euler = (D(90), 0, 0); ob.location = (0.48, -0.06, -0.7)
+    sphere('ct_thumb', (0.15, -0.085, -0.68), 0.05, emis('ct_thumbc', '#a83a30', alpha=0.6), sc=(0.8, 0.1, 1.1), sub=2, nofs=True)
+
+def _book(n, lt, rt, ll, rl):
+    mb = toon('bookcv', '#4a2418', hthr=0.9)
+    box(n + '_cv', (0, 0.05, 0), (2.5, 0.06, 1.7), mb, bevel=0.03)
+    for s_ in (-1, 1):
+        nx = 10; vs = []; f = []
+        for j in range(2):
+            for i in range(nx + 1):
+                u = i / nx; x = s_ * u * 1.18; y = -0.05 - 0.12 * math.sin(math.pi * (1 - u) * 0.5) * (1 - u) + 0.02 * u
+                vs.append(V((x, y, -0.8 + 1.6 * j)))
+        f = [(i, i + 1, nx + 2 + i, nx + 1 + i) for i in range(nx)]
+        mkobj('%s_pg%d' % (n, s_), vs, f, toon('page', '#efe6cc', shade='#c8b890', thr=0.3, hthr=1), smooth=True, recalc=False)
+    ink = emis('bk_ink', '#2a2018')
+    glyph(n + '_lt', lt, (-0.6, -0.1, 0.62), 0.11, ink, font='cjkb'); glyph(n + '_rt', rt, (0.6, -0.1, 0.62), 0.11, ink, font='cjkb')
+    for side, lines in ((-1, ll), (1, rl)):
+        for r, (a, b) in enumerate(lines):
+            glyph('%s_a%d_%d' % (n, side, r), a, (side * 0.6 - 0.42, -0.1, 0.4 - r * 0.16), 0.07, ink, font='cjk', align='LEFT')
+            glyph('%s_b%d_%d' % (n, side, r), b, (side * 0.6 + 0.42, -0.1, 0.4 - r * 0.16), 0.07, emis('bk_red', '#8a1e1a') if ('300' in b or '=' in b) else ink, font='cjk', align='RIGHT')
+            box('%s_rl%d_%d' % (n, side, r), (side * 0.6, -0.095, 0.33 - r * 0.16), (0.9, 0.003, 0.004), emis('bk_rule', '#b8a888'))
+    box(n + '_rib', (0.05, -0.11, -0.3), (0.03, 0.004, 1.0), toon('ribbon', '#8a1e1a'))
+
+def p_charity_ledger():
+    pcam(2.0, 0, tilt=50, lens=50)
+    _book('cl', '慈善基金', '支出', [('孤儿院', '200 镑'), ('救济粮', '80 镑'), ('报纸鸣谢', '15 镑'), ('工人医疗', '0 镑'), ('防尘设备', '——')],
+          [('安葬费垫付', '3 镑'), ('海莉叶家属', '300 镑'), ('', ''), ('合计', '598 镑')])
+
+def p_ledger():
+    pcam(2.0, 0, tilt=50, lens=50)
+    _book('lg', '赔偿核算', '海莉叶', [('年薪', '26 镑'), ('× 年限', '10 年'), ('小计', '260 镑'), ('凑整', '= 300 镑')], [('工龄', '2 年'), ('岗位', '上釉'), ('死因', '头疼'), ('结清', '300 镑')])
+
+def p_banknotes():
+    """扇形镑钞（鲁恩镑）：纸币扇开 + 纸带捆"""
+    pcam(1.6, 0.2, tilt=10)
+    for k in range(9):
+        a = D(-40 + k * 10)
+        j = grp()
+        box('bn_%d' % k, (0, 0, 0.42), (0.56, 0.01, 0.84), toon('bn_' + ('a' if k % 2 else 'b'), ('#d8d0a8', '#c8d4b0')[k % 2], hthr=1, nz=0.05))
+        box('bn_f%d' % k, (0, -0.007, 0.42), (0.46, 0.004, 0.74), emis('bn_fr', '#7a8a5a'))
+        box('bn_i%d' % k, (0, -0.009, 0.42), (0.42, 0.004, 0.7), emis('bn_in', '#d0d4b0'))
+        glyph('bn_t%d' % k, '£1', (0, -0.012, 0.66), 0.09, emis('bn_ink', '#3a4a2a'), font='serif')
+        disc('bn_o%d' % k, (0, -0.012, 0.36), 0.1, emis('bn_ov', '#8a9a6a'), seg=20, rot=(D(90), 0, 0))
+        glyph('bn_b%d' % k, 'BANK OF LOEN', (0, -0.012, 0.16), 0.04, emis('bn_ink', '#3a4a2a'), font='serif')
+        grp_xf(j, Matrix.Translation((0, k * 0.008, 0)) @ Matrix.Rotation(a, 4, 'Y'))
+    box('bn_band', (0, -0.05, 0.12), (0.2, 0.06, 0.08), toon('band', '#8a2a1e'))
+
+def _coin(n, c, r, mat, face=True, txt=None, up=True):
+    c = V(c)
+    cyl(n, c, c + V((0, 0, 0.025 * r / 0.08)), r, r, mat, seg=28)
+    torus(n + '_rim', c + V((0, 0, 0.026 * r / 0.08)), r * 0.9, r * 0.05, mat, seg=28, rs=4)
+    if face: sphere(n + '_bust', c + V((0, 0, 0.026 * r / 0.08)), r * 0.42, mat, sc=(0.8, 1, 0.12), sub=2)
+
+def p_coins():
+    pcam(1.4, 0.15, tilt=38)
+    mg = m_gold('#d8b040'); ms = toon('silver', '#c8c8cc', hthr=0.75); mc = toon('copper', '#b86a3a', hthr=0.8)
+    rr = random.Random(5)
+    for k, (x, y, n, m) in enumerate(((-0.35, 0.1, 8, mg), (0.0, 0.2, 12, mg), (0.3, 0.05, 6, ms), (-0.1, -0.15, 4, mg))):
+        for q in range(n): cyl('co_s%d_%d' % (k, q), (x + 0.008 * math.sin(q * 3), y, q * 0.022), (x + 0.008 * math.sin(q * 3), y, q * 0.022 + 0.02), 0.08, 0.08, m, seg=24)
+    for k in range(14):
+        _coin('co_l%d' % k, (rr.uniform(-0.65, 0.65), rr.uniform(-0.5, -0.2), 0), 0.08, (mg, mg, ms, mc)[k % 4])
+
+def p_pound_coin():
+    """金镑特写：正面头像 + 铭文"""
+    pcam(1.3, 0, tilt=0, lens=50)
+    mg = m_gold('#e0b848')
+    cyl('pc', (0, 0.06, 0), (0, -0.06, 0), 0.6, 0.6, mg, seg=48)
+    torus('pc_rim', (0, -0.06, 0), 0.56, 0.035, mg, seg=48, rs=6, rot=(D(90), 0, 0))
+    sphere('pc_bust', (0, -0.07, 0.05), 0.26, toon('gold2', '#c89a30', thr=0.4, hthr=0.8), sc=(0.75, 0.15, 1.0), sub=3)
+    sphere('pc_neck', (0, -0.065, -0.25), 0.22, toon('gold2', '#c89a30', thr=0.4, hthr=0.8), sc=(1.1, 0.12, 0.5), sub=2)
+    for k, ch in enumerate('LOEN · ONE POUND · '):
+        a = math.pi * 0.95 - 2 * math.pi * k / 19
+        glyph('pc_t%d' % k, ch, (0.46 * math.cos(a), -0.075, 0.46 * math.sin(a)), 0.07, toon('gold3', '#9a7420', glow=False), rot=(D(90), -(a - math.pi / 2), 0), font='serif')
+
+def p_soli_coins():
+    """苏勒（银）+ 便士（铜）零钱：十苏勒 = 一周工资"""
+    pcam(1.2, 0.1, tilt=40)
+    ms = toon('silver', '#c8c8cc', hthr=0.75); mc = toon('copper', '#b86a3a', hthr=0.8)
+    for q in range(6): cyl('sc_s%d' % q, (-0.2 + 0.006 * math.sin(q * 3), 0.1, q * 0.02), (-0.2 + 0.006 * math.sin(q * 3), 0.1, q * 0.02 + 0.018), 0.07, 0.07, ms, seg=24)
+    rr = random.Random(3)
+    for k in range(4): _coin('sc_l%d' % k, (0.1 + 0.15 * k, rr.uniform(-0.2, 0.15), 0), 0.07, ms)
+    for k in range(5): _coin('sc_c%d' % k, (rr.uniform(-0.5, 0.5), rr.uniform(-0.45, -0.25), 0), 0.055, mc, face=False)
+    glyph('sc_tx', '10 S', (-0.2, 0.1, 0.13), 0.06, toon('silv2', '#7a7a80', glow=False), rot=(0, 0, 0), font='serif')
+
+def p_cane():
+    pcam(2.4, 1.0, tilt=4)
+    cyl('cn_s', (0, 0, 0.0), (0.05, 0, 1.85), 0.03, 0.035, toon('ebony', '#1a1416', hthr=0.75), seg=10)
+    cyl('cn_f', (0, 0, -0.02), (0, 0, 0.06), 0.035, 0.035, m_gold('#c8a040'), seg=10)
+    lathe('cn_k', (0.05, 0, 1.85), [(0.04, 0), (0.06, 0.04), (0.09, 0.12), (0.08, 0.2), (0.0, 0.24)], toon('silverk', '#d0d0d8', hthr=0.7), seg=14)
+    cyl('cn_band', (0.048, 0, 1.78), (0.05, 0, 1.85), 0.04, 0.04, toon('silverk', '#d0d0d8', hthr=0.7), seg=12)
+
+def p_apron():
+    pcam(2.2, 0, tilt=2)
+    mc = toon('apron', '#c8bca4', nz=0.2, nsc=2, hthr=1, lines=('X', 4, 0.1, 0.25))
+    drape('ap_sk', -0.6, 0.6, 0.0, -0.95, 0, mc, folds=7)
+    drape('ap_bib', -0.3, 0.3, 0.6, 0.0, -0.01, mc, folds=3)
+    box('ap_wb', (0, -0.04, 0.0), (1.25, 0.03, 0.08), toon('apron2', '#a89a80'))
+    for s_ in (-1, 1):
+        ribbon('ap_st%d' % s_, [V((s_ * 0.28, -0.03, 0.6)), V((s_ * 0.33, -0.02, 0.8)), V((s_ * 0.2, 0.0, 1.0))], 0.05, toon('apron2', '#a89a80'), taper=False)
+        ribbon('ap_tie%d' % s_, [V((s_ * 0.62, -0.03, 0.0)), V((s_ * 0.78, -0.05, -0.15)), V((s_ * 0.72, -0.06, -0.4))], 0.05, toon('apron2', '#a89a80'))
+    box('ap_pk', (0.25, -0.06, -0.3), (0.32, 0.02, 0.28), toon('apron3', '#b8ac94'))
+    for k, (x, z, r) in enumerate(((-0.2, -0.5, 0.09), (0.1, 0.25, 0.06), (0.35, -0.7, 0.07))):
+        sphere('ap_stain%d' % k, (x, -0.04, z), r, emis('stain', '#d8d4c8', alpha=0.7), sc=(1.3, 0.1, 1), sub=2, nofs=True)
+    box('ap_patch', (-0.3, -0.05, -0.2), (0.2, 0.02, 0.18), toon('patch_#8a7a5a', '#8a7a5a'))
+
+def p_door():
+    """豪宅大门（双扇实木 + 门楣扇窗 + 白鸽纹章）"""
+    pcam(5.6, 2.6, tilt=0)
+    mw = m_wood('#3a2014')
+    box('dr_fr', (0, 0.05, 1.9), (3.0, 0.2, 3.8), toon('mh_dfr', '#e8e2d4'))
+    for s_ in (-1, 1):
+        box('dr_l%d' % s_, (s_ * 0.66, -0.06, 1.75), (1.28, 0.1, 3.4), mw)
+        for k in range(3): box('dr_p%d%d' % (s_, k), (s_ * 0.66, -0.12, 0.7 + k * 1.05), (0.9, 0.04, 0.8), toon('mh_dpn', '#4a2a1a'))
+        torus('dr_kn%d' % s_, (s_ * 0.3, -0.16, 1.8), 0.1, 0.018, m_gold(), seg=20, rs=4, rot=(D(90), 0, 0))
+        for k in range(3): box('dr_st%d%d' % (s_, k), (0, -0.3 - 0.3 * k, -0.07 - 0.12 * k), (3.6 + 0.4 * k, 0.3, 0.12), toon('step', '#9a968c'))
+    box('dr_fan', (0, -0.02, 3.95), (2.6, 0.05, 0.5), emis('mh_sky', '#c8ccd4'))
+    box('dr_ped', (0, -0.1, 4.45), (3.4, 0.35, 0.3), toon('mh_dfr', '#e8e2d4'))
+    j = grp(); dove_crest('dr_crest', (0, 0, 0), 0.5); grp_xf(j, Matrix.Translation((0, -0.32, 5.1)))
+
+def p_factory_sign():
+    """工厂招牌：铸铁框黑底金字（宽幅）"""
+    camera((0, -9.0, 0), (0, 0, 0), lens=50)
+    box('fs_b', (0, 0, 0), (5.6, 0.15, 1.9), toon('fs_bg', '#1e2420', hthr=0.9), bevel=0.04)
+    for (x, z, w_, h_) in ((0, 0.95, 5.7, 0.08), (0, -0.95, 5.7, 0.08), (-2.83, 0, 0.08, 1.98), (2.83, 0, 0.08, 1.98)): box('fs_f%.1f%.1f' % (x, z), (x, -0.08, z), (w_, 0.08, h_), m_iron())
+    gt = toon('fs_gold', '#d8b050', thr=0.4, glow=False)
+    glyph('fs_t1', 'DEWELL & CO.', (0, -0.1, 0.45), 0.5, gt, font='serif')
+    glyph('fs_t2', 'WHITE LEAD  &  PORCELAIN  WORKS', (0, -0.1, -0.12), 0.25, gt, font='serif')
+    glyph('fs_t3', '德维尔铅白与瓷器工厂', (0, -0.1, -0.55), 0.26, gt, font='cjkb')
+    for s_ in (-1, 1): j = grp(); dove_crest('fs_cr%d' % s_, (0, 0, 0), 0.32); grp_xf(j, Matrix.Translation((s_ * 2.35, -0.12, 0.1)))
+
+def p_rule_board():
+    """工厂守则木牌"""
+    pcam(2.6, 0, tilt=0, lens=50)
+    box('rb_b', (0, 0, 0), (1.9, 0.08, 2.3), toon('rb_wd', '#6a4a2e', lines=('Z', 6, 0.05, 0.35)), bevel=0.03)
+    box('rb_pp', (0, -0.05, -0.05), (1.6, 0.02, 1.85), toon('paper_#e8dcbc', '#e8dcbc', hthr=1))
+    ink = emis('ct_ink', '#1e1814'); red = emis('ct_red', '#9a1e1a')
+    glyph('rb_t', '工厂守则', (0, -0.07, 0.72), 0.2, ink, font='cjkb')
+    for k, t in enumerate(('一、严重头疼者必须离岗', '二、离岗当日不计工钱', '三、迟到一刻钟扣半日', '四、不得私带工料出厂')):
+        glyph('rb_l%d' % k, t, (-0.7, -0.07, 0.38 - k * 0.24), 0.09, red if k == 0 else ink, font='cjk', align='LEFT')
+    glyph('rb_s', '—— 德维尔工厂 ——', (0.2, -0.07, -0.75), 0.07, ink, font='cjk')
+    for s_ in (-1, 1): sphere('rb_n%d' % s_, (s_ * 0.85, -0.06, 1.05), 0.04, m_iron(), sub=1)
+    cyl('rb_cord', (-0.85, -0.04, 1.05), (0, -0.04, 1.45), 0.012, 0.012, toon('rope', '#8a7050'), seg=4); cyl('rb_cord2', (0.85, -0.04, 1.05), (0, -0.04, 1.45), 0.012, 0.012, toon('rope', '#8a7050'), seg=4)
+
+def p_glaze_brush():
+    pcam(1.6, 0.0, tilt=10)
+    j = grp()
+    cyl('gb_h', (0, 0, -0.75), (0, 0, 0.25), 0.035, 0.04, m_wood('#8a6440'), seg=10)
+    cyl('gb_fr', (0, 0, 0.25), (0, 0, 0.38), 0.05, 0.055, toon('tin', '#8a8a88', hthr=0.8), seg=12)
+    lathe('gb_br', (0, 0, 0.38), [(0.055, 0), (0.07, 0.12), (0.05, 0.26), (0.0, 0.3)], toon('bristle', '#c8b894', lines=('X', 30, 0.2, 0.3)), seg=14)
+    lathe('gb_gl', (0, 0, 0.5), [(0.065, 0), (0.06, 0.1), (0.0, 0.2)], toon('fill_#efe6cc', '#efe6cc', hthr=0.9, nz=0.05), seg=14)
+    grp_xf(j, Matrix.Rotation(D(-35), 4, 'Y'))
+    sphere('gb_drop', (0.42, -0.02, 0.32), 0.03, toon('fill_#efe6cc', '#efe6cc', hthr=0.9), sc=(0.7, 0.7, 1.4), sub=1)
+
+def p_grave_cross():
+    pcam(2.4, 0.9, tilt=8)
+    mw = toon('crosswd', '#6a5a48', lines=('Z', 8, 0.06, 0.35), nz=0.1)
+    box('gc_v', (0, 0, 0.9), (0.14, 0.1, 1.9), mw); box('gc_h', (0, 0, 1.45), (0.9, 0.1, 0.14), mw)
+    glyph('gc_n', 'HARRIET', (0, -0.06, 1.45), 0.09, emis('gc_ink', '#2a2018'), font='serif')
+    glyph('gc_a', '17', (0, -0.06, 1.15), 0.08, emis('gc_ink', '#2a2018'), font='serif')
+    sphere('gc_m', (0, 0.2, -0.05), 0.95, toon('mound', '#5a4a38', nz=0.25, nsc=2), sc=(1.0, 0.7, 0.25), sub=3, disp=0.1, seed=2)
+    grass('gc_g', (0, 0.1, 0.05), (0.9, 0.4), 40, 0.25, '#6a6a4a', seed=5)
+    for k in range(3): sphere('gc_fl%d' % k, (-0.3 + 0.2 * k, -0.35, 0.18), 0.05, toon('wfl', '#e8e4d8'), sub=1)
+
+def p_saint_statue():
+    """「能立圣人庙」：白大理石德维尔立像（右手赐福、头顶金色光环）+ 基座铭文"""
+    pcam(3.4, 1.55, tilt=4)
+    mm = toon('marble', '#ece8e0', nz=0.06, hthr=0.92, thr=0.42)
+    box('ss_ped', (0, 0, 0.35), (1.1, 1.1, 0.7), m_stone('#c8c4ba', w=0.6, h=0.35)); box('ss_pt', (0, 0, 0.74), (1.25, 1.25, 0.08), mm)
+    glyph('ss_tx', 'SIR DEWELL', (0, -0.56, 0.4), 0.1, emis('ss_ink', '#5a5448'), font='serif')
+    glyph('ss_tx2', '慈善之光', (0, -0.56, 0.22), 0.09, emis('ss_ink', '#5a5448'), font='cjkb')
+    lathe('ss_coat', (0, 0, 0.78), [(0.38, 0), (0.34, 0.6), (0.3, 1.0), (0.34, 1.3), (0.2, 1.45), (0.0, 1.5)], mm, seg=20, sy=0.7)
+    sphere('ss_belly', (0, -0.08, 1.75), 0.3, mm, sc=(1, 0.8, 1.1), sub=2)
+    sphere('ss_head', (0, 0, 2.48), 0.2, mm, sc=(0.9, 0.95, 1.1), sub=3)
+    sphere('ss_beard', (0, -0.1, 2.33), 0.13, mm, sc=(1, 0.6, 0.8), sub=2)
+    cyl('ss_arml', (-0.3, 0, 2.05), (-0.4, -0.05, 1.5), 0.08, 0.07, mm, seg=10)
+    cyl('ss_armr', (0.3, 0, 2.05), (0.55, -0.15, 2.45), 0.08, 0.07, mm, seg=10)
+    sphere('ss_hand', (0.58, -0.17, 2.55), 0.07, mm, sc=(0.6, 0.4, 1.2), sub=2)
+    torus('ss_halo', (0, 0.15, 2.75), 0.3, 0.03, emis('halo_g', '#ffd860'), seg=36, rs=6, rot=(D(80), 0, 0))
+    halo('ss_hh', (0, 0.1, 2.7), 0.8, '#ffe08a', 0.35, 2.0)
+
+def p_thermometer():
+    pcam(2.0, 0, tilt=0, lens=50)
+    box('th_b', (0, 0, 0), (0.42, 0.06, 1.7), m_wood('#6a3a22'), bevel=0.03)
+    box('th_s', (0, -0.035, 0.02), (0.32, 0.01, 1.5), toon('th_sc', '#ece4cc', hthr=1))
+    cyl('th_t', (0, -0.06, -0.55), (0, -0.06, 0.7), 0.025, 0.025, emis('th_gl', '#d8e4ec', alpha=0.6), seg=10, nofs=True)
+    sphere('th_bulb', (0, -0.06, -0.62), 0.05, emis('th_red', '#c81e1e'), sub=2)
+    cyl('th_hg', (0, -0.065, -0.6), (0, -0.065, -0.32), 0.012, 0.012, emis('th_red', '#c81e1e'), seg=8)
+    ink = emis('ct_ink', '#1e1814')
+    for k in range(13):
+        z = -0.5 + k * 0.1; box('th_k%d' % k, (-0.08, -0.042, z), (0.08 if k % 2 == 0 else 0.04, 0.003, 0.008), ink)
+        if k % 2 == 0: glyph('th_n%d' % k, str(k * 10), (0.1, -0.042, z), 0.045, ink, font='serif')
+    glyph('th_u', '°F', (0, -0.042, 0.78), 0.07, ink, font='serif')
+    box('th_frost', (0, -0.05, -0.68), (0.34, 0.004, 0.18), emis('frost', '#e8f2ff', alpha=0.5), nofs=True)
+
+def p_white_sheet():
+    """白布盖着的人形（停尸）"""
+    pcam(1.6, 0.2, tilt=32)
+    def zf(x, y):
+        body = 0.22 * math.exp(-((y) / 0.32) ** 4) * (1 if -0.85 < x < 0.75 else 0)
+        head = 0.24 * math.exp(-(((x - 0.88) / 0.14) ** 2 + (y / 0.13) ** 2))
+        feet = 0.26 * math.exp(-(((x + 0.9) / 0.08) ** 2 + ((abs(y) - 0.12) / 0.07) ** 2))
+        chest = 0.06 * math.exp(-(((x - 0.35) / 0.3) ** 2))
+        edge_ = 0.02 * noise.noise(V((x * 4, y * 4, 0)))
+        return max(body + chest * (abs(y) < 0.3), head, feet) + edge_
+    grid('ws', -1.2, 1.2, -0.6, 0.6, 60, 30, zf, toon('sheetw', '#eceae4', hthr=0.95, thr=0.42, lines=('Y', 2.4, 0.05, 0.2)), smooth=True)
+
+def p_worn_boots():
+    pcam(1.1, 0.2, tilt=16)
+    ml = toon('leather', '#4a3426', nz=0.15, nsc=4, hthr=0.82); ms = toon('sole', '#1e1814')
+    for k, (x, rz, tip) in enumerate(((-0.25, 0.3, 0.0), (0.25, -0.5, 1.0))):
+        j = grp()
+        box('wb_sole%d' % k, (0, 0.0, 0.02), (0.13, 0.36, 0.04), ms, bevel=0.02)
+        sphere('wb_toe%d' % k, (0, -0.08, 0.08), 0.1, ml, sc=(0.7, 1.4, 0.6), sub=2, disp=0.08, seed=k)
+        cyl('wb_shaft%d' % k, (0, 0.09, 0.04), (0.0, 0.11, 0.38), 0.075, 0.07, ml, seg=14)
+        torus('wb_top%d' % k, (0, 0.11, 0.38), 0.07, 0.012, ml, seg=16, rs=4)
+        for q in range(4): box('wb_lace%d%d' % (k, q), (0, 0.02 + 0.03 * q, 0.15 + 0.06 * q), (0.08, 0.005, 0.01), toon('lace', '#8a7a64'))
+        sphere('wb_hole%d' % k, (0.04, -0.15, 0.06), 0.02, toon('hole', '#d8c8a8'), sub=1)
+        M = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(rz, 4, 'Z')
+        if tip: M = M @ Matrix.Translation((0, 0, 0.07)) @ Matrix.Rotation(D(-80), 4, 'Y')
+        grp_xf(j, M)
+    for k in range(3): sphere('wb_mud%d' % k, (-0.2 + 0.2 * k, -0.15, 0.0), 0.06, toon('mud', '#5a4a38'), sc=(1.4, 1, 0.2), sub=1)
+
+PROPS = dict(newspaper=p_newspaper, pocketwatch=p_pocket_watch, money_bag=p_money_bag, cash_pile=p_cash_pile, revolver=p_revolver, mirror_frame=p_mirror_frame,
              cheval_mirror=p_cheval_mirror, porcelain_plate=p_porcelain_plate, glaze_bucket=p_glaze_bucket, lead_bucket=p_lead_bucket, black_bread=p_black_bread,
              carriage=p_carriage, dove_crest=p_dove_crest, sickbed=p_sickbed, crutch=p_crutch, excel_screen=p_excel_screen, excel_sheet=p_excel_sheet,
-             gas_lamp=p_gas_lamp, bread_basket=p_orphan_bread_basket)
+             gas_lamp=p_gas_lamp, bread=p_orphan_bread_basket, contract=p_contract, charity_ledger=p_charity_ledger, ledger=p_ledger, banknotes=p_banknotes,
+             coins=p_coins, pound_coin=p_pound_coin, soli_coins=p_soli_coins, cane=p_cane, apron=p_apron, door=p_door, factory_sign=p_factory_sign,
+             rule_board=p_rule_board, glaze_brush=p_glaze_brush, grave_cross=p_grave_cross, saint_statue=p_saint_statue, thermometer=p_thermometer,
+             white_sheet=p_white_sheet, worn_boots=p_worn_boots)
 
 def build_prop(k):
     random.seed(2); PROPS[k]()
