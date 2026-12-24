@@ -2,7 +2,7 @@ name: gm1-scenes
 on:
   workflow_dispatch:
     inputs:
-      scenes: {default: 'tingen_street,newspaper,orphanage,bedroom,villa_bedroom,backlund_bedroom,mirror,dreamfog,factory,glaze,slum_home,road,street_fall,drawing_room,clinic,office,props1,props2,props3'}
+      scenes: {default: 'tingen_street,newspaper,orphanage,bedroom,villa_bedroom,backlund_bedroom,mirror,dreamfog,factory,glaze,harriet_home,road,roadside,parlor,mansion_hall,clinic,office,props1,props2,props3,props4'}
       res: {default: '2400x1350'}
       samples: {default: '16'}
       tag: {default: 'gm1'}
@@ -32,14 +32,16 @@ jobs:
           cp -n sxc/B/MaShanZheng-Regular.ttf gm1/B/ 2>/dev/null || true
           ls -la gm1/B/*.ttf gm1/B/*.otf
           mkdir -p out; T0=$(date +%s); S=${{ matrix.s }}
-          P1="newspaper:2100x1470 pocket_watch:1400x1400 money_bag:1400x1400 cash_pile:1400x1400 revolver:1400x1400 mirror_frame:1400x1400"
-          P2="cheval_mirror:1400x1400 porcelain_plate:1400x1400 glaze_bucket:1400x1400 lead_bucket:1400x1400 black_bread:1400x1400 dove_crest:1400x1400 bread_basket:1400x1400"
-          P3="carriage:2400x1200 sickbed:1400x1400 crutch:1400x1400 excel_screen:2400x1350 excel_sheet:2400x1350 gas_lamp:1400x1400"
+          P1="newspaper:2100x1470 pocketwatch:1400x1400 money_bag:1400x1400 cash_pile:1400x1400 revolver:1400x1400 mirror_frame:1400x1400 cheval_mirror:1400x1400 porcelain_plate:1400x1400 glaze_bucket:1400x1400"
+          P2="lead_bucket:1400x1400 black_bread:1400x1400 dove_crest:1400x1400 bread:1400x1400 sickbed:1400x1400 crutch:1400x1400 gas_lamp:1400x1400 contract:1400x1400 cane:1400x1400"
+          P3="carriage:2400x1200 excel_screen:2400x1350 excel_sheet:2400x1350 factory_sign:2400x1200 charity_ledger:1600x1400 ledger:1600x1400 banknotes:1400x1400 coins:1400x1400 pound_coin:1400x1400"
+          P4="soli_coins:1400x1400 apron:1400x1400 door:1400x1400 rule_board:1400x1400 glaze_brush:1400x1400 grave_cross:1400x1400 saint_statue:1400x1400 thermometer:1400x1400 white_sheet:1400x1400 worn_boots:1400x1400"
           rp() { bl/blender -b -P gm1/B/gm1_scene.py -- --prop ${1%%:*} --res ${1##*:} --samples ${{ inputs.samples }} --out out 2>&1 | grep -E "WROTE|Error|Traceback|line |NOFONT" | grep -v "strokes set empty"; }
           case "$S" in
             props1) for p in $P1; do rp $p; done ;;
             props2) for p in $P2; do rp $p; done ;;
             props3) for p in $P3; do rp $p; done ;;
+            props4) for p in $P4; do rp $p; done ;;
             *) bl/blender -b -P gm1/B/gm1_scene.py -- --scene $S --res ${{ inputs.res }} --samples ${{ inputs.samples }} --out out 2>&1 | grep -E "WROTE|Error|Traceback|line |Time|NOFONT" | grep -v "strokes set empty" ;;
           esac
           echo secs=$(( $(date +%s)-T0 )); ls -la out
