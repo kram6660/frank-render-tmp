@@ -1,0 +1,54 @@
+name: gm1-chars
+on:
+  workflow_dispatch:
+    inputs:
+      keys: {default: 'klein'}
+      src: {default: 'gm1_charsrc.tgz'}
+      heads: {default: '1'}
+      frames: {default: '1'}
+      tag: {default: 'gm1'}
+      out: {default: 'gm1_charout_r1.tar'}
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {matrix: '${{ steps.p.outputs.matrix }}'}
+    steps:
+      - id: p
+        run: python3 -c "import json;print('matrix='+json.dumps({'include':[{'k':k} for k in '${{ inputs.keys }}'.split(',') if k]}))" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: {GH_TOKEN: '${{ github.token }}'}
+    strategy: {fail-fast: false, max-parallel: 20, matrix: '${{ fromJson(needs.plan.outputs.matrix) }}'}
+    steps:
+      - uses: actions/setup-node@v4
+        with: {node-version: '22.x'}
+      - run: |
+          sudo apt-get install -y -qq librsvg2-bin >/dev/null 2>&1; pip install -q numpy pillow
+          sudo mkdir -p /workspace/work && sudo chown -R $USER /workspace
+          gh release download ${{ inputs.tag }} -R $GITHUB_REPOSITORY -p '${{ inputs.src }}' -D /tmp
+          tar xzf /tmp/${{ inputs.src }} -C /workspace/work
+          node --version; cd /workspace/work/gm1/A; T0=$(date +%s)
+          python3 tools/prep_vic.py ${{ matrix.k }}
+          if [ "${{ inputs.frames }}" = "1" ]; then RUNQ_W=4 python3 tools/runq.py 4800 ${{ matrix.k }}; fi
+          if [ "${{ inputs.heads }}" = "1" ]; then FORCE=1 python3 tools/heads.py 4800 ${{ matrix.k }}; fi
+          cat queue_err.txt 2>/dev/null | head -20 || true
+          echo secs=$(( $(date +%s)-T0 )); mkdir -p /tmp/o; tar cf /tmp/o/${{ matrix.k }}.tar -C out ${{ matrix.k }}
+          cp queue_done.txt /tmp/o/${{ matrix.k }}.done 2>/dev/null || true; ls -la /tmp/o
+      - uses: actions/upload-artifact@v4
+        with: {name: 'g_${{ matrix.k }}', path: /tmp/o/, retention-days: 5}
+  pack:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: all, pattern: 'g_*', merge-multiple: true}
+      - run: |
+          ls -la all; mkdir -p o; for t in all/*.tar; do tar xf $t -C o; done; cat all/*.done > o/queue_done.txt 2>/dev/null || true
+          tar cf ${{ inputs.out }} -C o .; ls -la ${{ inputs.out }}
+          gh release upload ${{ inputs.tag }} ${{ inputs.out }} -R $GITHUB_REPOSITORY --clobber
