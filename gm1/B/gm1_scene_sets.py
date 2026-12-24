@@ -476,7 +476,7 @@ def piv(ob, p=None):
 IRON = '#23262e'
 def m_iron(): return toon('iron', IRON, hthr=0.82, nz=0.05)
 def m_gold(col='#d8a83a'): return toon('gold_' + col, col, thr=0.4, hthr=0.78, nz=0.05)
-def m_wood(col='#4a2c1c', grain=True): return toon('wood_' + col, col, nz=0.08, lines=('Z', 7, 0.06, 0.35) if grain else None)
+def m_wood(col='#4a2c1c', grain=True): return toon('wood_' + col, col, nz=0.08, hthr=0.97, lines=('Z', 7, 0.06, 0.35) if grain else None)
 def m_brick(col='#7a3a2e', ax='XZ', name=None, var=0.86):
     return toon(name or ('brk_%s_%s' % (col, ax)), col, nz=0.1, nsc=0.3, brick=dict(ax=ax, scale=1.0, w=0.44, h=0.15, mortar=0.012, var=var, mc=0.72))
 def m_stone(col='#a8a49c', ax='XZ', w=1.1, h=0.55, name=None):
@@ -999,10 +999,10 @@ def office_desk(name, c, rotz=0.0, monitor=True, scr='#bfe0ff', excel=False):
 def spreadsheet(name, c, w=4.0, h=2.25, rows=None, header=('姓名', '工号', '工龄', '赔偿金（镑）'), hl_row=None, font='cjk'):
     """Excel 表格屏（平面，朝 -y）：标题栏 + 列头 + 行号 + 网格 + 文字；hl_row 高亮最后一行（红框）"""
     c = V(c)
-    box(name + '_bg', c + V((0, 0.01, 0)), (w, 0.01, h), emis('xl_bg', '#ffffff'))
-    box(name + '_bar', c + V((0, -0.0, h / 2 - h * 0.05)), (w, 0.012, h * 0.1), emis('xl_bar', '#1f7a46'))
+    box(name + '_bg', c + V((0, 0.01, 0)), (w, 0.01, h), emis('xl_bg', '#ffffff'), nofs=True)
+    box(name + '_bar', c + V((0, -0.0, h / 2 - h * 0.05)), (w, 0.012, h * 0.1), emis('xl_bar', '#1f7a46'), nofs=True)
     glyph(name + '_tt', '赔偿核算表.xlsx  -  Excel', c + V((0, -0.012, h / 2 - h * 0.05)), h * 0.045, emis('xl_wt', '#ffffff'), font=font)
-    box(name + '_rib', c + V((0, -0.0, h / 2 - h * 0.14)), (w, 0.012, h * 0.08), emis('xl_rib', '#f0f0f0'))
+    box(name + '_rib', c + V((0, -0.0, h / 2 - h * 0.14)), (w, 0.012, h * 0.08), emis('xl_rib', '#f0f0f0'), nofs=True)
     for k, t in enumerate(('文件', '开始', '插入', '公式', '数据')):
         glyph('%s_mn%d' % (name, k), t, c + V((-w / 2 + w * (0.07 + k * 0.1), -0.014, h / 2 - h * 0.14)), h * 0.035, emis('xl_mt', '#333333'), font=font)
     rows = rows or [('海莉叶', 'No.0417', '2 年', '300'), ('夏绿蒂', 'No.0388', '3 年', '300'), ('玛莉', 'No.0402', '1 年', '300'), ('拉佛缇', 'No.0395', '2 年', '300'), ('你', 'No.????', '? 年', '？？？')]
@@ -1011,11 +1011,11 @@ def spreadsheet(name, c, w=4.0, h=2.25, rows=None, header=('姓名', '工号', '
     nrow = len(rows) + 2
     for r in range(nrow + 1):
         z = top - r * rh
-        box('%s_hl%d' % (name, r), c + V((0, -0.008, z)), (w, 0.006, 0.008), emis('xl_grid', '#c8c8c8'))
+        box('%s_hl%d' % (name, r), c + V((0, -0.008, z)), (w, 0.006, 0.008), emis('xl_grid', '#d4d4d4'), nofs=True)
     for xx in xs:
-        box('%s_vl%.2f' % (name, xx), c + V((xx, -0.008, top - nrow * rh / 2)), (0.008, 0.006, nrow * rh), emis('xl_grid', '#c8c8c8'))
-    box(name + '_colh', c + V((0, -0.004, top - rh / 2)), (w, 0.006, rh), emis('xl_colh', '#e8eef0'))
-    box(name + '_rowh', c + V((xs[0] + colw[0] * w / 2, -0.004, top - nrow * rh / 2)), (colw[0] * w, 0.006, nrow * rh), emis('xl_colh', '#e8eef0'))
+        box('%s_vl%.2f' % (name, xx), c + V((xx, -0.008, top - nrow * rh / 2)), (0.008, 0.006, nrow * rh), emis('xl_grid', '#d4d4d4'), nofs=True)
+    box(name + '_colh', c + V((0, -0.004, top - rh / 2)), (w, 0.006, rh), emis('xl_colh', '#e8eef0'), nofs=True)
+    box(name + '_rowh', c + V((xs[0] + colw[0] * w / 2, -0.004, top - nrow * rh / 2)), (colw[0] * w, 0.006, nrow * rh), emis('xl_colh', '#e8eef0'), nofs=True)
     for i, L in enumerate('ABCD'):
         glyph('%s_cl%d' % (name, i), L, c + V(((xs[i + 1] + xs[i + 2]) / 2, -0.014, top - rh / 2)), rh * 0.45, emis('xl_mt', '#333333'), font=font)
     for r in range(nrow - 1):
@@ -1024,12 +1024,12 @@ def spreadsheet(name, c, w=4.0, h=2.25, rows=None, header=('姓名', '工号', '
     for r, row in enumerate(allrows):
         for i, txt in enumerate(row):
             mat = emis('xl_hd', '#1f5a36') if r == 0 else (emis('xl_red', '#c81e1e') if (hl_row is not None and r == hl_row) else emis('xl_tx', '#111111'))
-            glyph('%s_t%d_%d' % (name, r, i), txt, c + V(((xs[i + 1] + xs[i + 2]) / 2, -0.016, top - (r + 1.5) * rh)), rh * 0.5, mat, font='cjkb' if r == 0 else font)
+            glyph('%s_t%d_%d' % (name, r, i), txt, c + V(((xs[i + 1] + xs[i + 2]) / 2, -0.016, top - (r + 1.5) * rh)), rh * 0.62, mat, font='cjkb' if r == 0 else font)
     if hl_row is not None:
         z = top - (hl_row + 1.5) * rh
         for (dx, dz, ww, hh) in ((0, rh / 2, w - colw[0] * w, 0.02), (0, -rh / 2, w - colw[0] * w, 0.02)):
-            box('%s_hb%.2f' % (name, dz), c + V((colw[0] * w / 2 + dx, -0.018, z + dz)), (ww, 0.006, hh), emis('xl_red', '#c81e1e'))
-        box(name + '_sel', c + V((xs[4] + colw[4] * w / 2, -0.02, z)), (colw[4] * w, 0.006, rh), emis('xl_sel', '#c81e1e', alpha=0.18))
+            box('%s_hb%.2f' % (name, dz), c + V((colw[0] * w / 2 + dx, -0.018, z + dz)), (ww, 0.006, hh), emis('xl_red', '#c81e1e'), nofs=True)
+        box(name + '_sel', c + V((xs[4] + colw[4] * w / 2, -0.02, z)), (colw[4] * w, 0.006, rh), emis('xl_sel', '#c81e1e', alpha=0.18), nofs=True)
     glyph(name + '_fx', 'fx   =年薪×10 → 凑整 300', c + V((-w / 2 + w * 0.03, -0.014, h / 2 - h * 0.225)), rh * 0.36, emis('xl_mt', '#333333'), font=font, align='LEFT')
 
 
@@ -1499,27 +1499,27 @@ def sc_road():
 
 def sc_roadside():
     """街边倒地处（清晨）：近景石板人行道（中央留出倒地位），路缘外横向石子马路（马车道具从此横穿），对街连排店铺+熄灭的煤气灯，晨雾。"""
-    camera((0, -8, 2.3), (0, 20, 2.2), lens=24)
+    camera((0, -8, 2.6), (0, 20, 1.9), lens=24)
     layer('far')
     skyline('sf_sk', -60, 60, 60, 10, 18, '#7a8090', seed=41, chim=0.8)
     layer('mid')
-    box('sf_walk', (0, -2, 0.06), (80, 12, 0.2), toon('walk_sf', '#6e6e70', nz=0.08, thr=0.4, hthr=1, brick=dict(ax='XY', scale=1.0, w=1.25, h=1.1, mortar=0.012, var=0.9, mc=0.62)), nofs=True)
-    box('sf_curb', (0, 4.1, 0.05), (80, 0.3, 0.22), m_stone('#8a8880', ax='XZ', w=1.4, h=1.0))
-    box('sf_gut', (0, 4.45, 0.005), (80, 0.4, 0.02), toon('gutter', '#2a2c32', hthr=1), nofs=True)
-    box('sf_road', (0, 7.8, -0.06), (80, 7.0, 0.12), m_cobble('#525460'), nofs=True)
-    box('sf_curb2', (0, 11.4, 0.05), (80, 0.3, 0.22), m_stone('#8a8880', ax='XZ', w=1.4, h=1.0))
-    box('sf_walk2', (0, 13.0, 0.06), (80, 3.0, 0.2), toon('walk_sf', '#6e6e70', nz=0.08, thr=0.4, hthr=1, brick=dict(ax='XY', scale=1.0, w=1.25, h=1.1, mortar=0.012, var=0.9, mc=0.62)), nofs=True)
+    box('sf_walk', (0, -4, 0.06), (80, 12, 0.2), toon('walk_sf', '#6e6e70', nz=0.08, thr=0.4, hthr=1, brick=dict(ax='XY', scale=1.0, w=1.25, h=1.1, mortar=0.012, var=0.9, mc=0.62)), nofs=True)
+    box('sf_curb', (0, 2.1, 0.05), (80, 0.3, 0.22), m_stone('#8a8880', ax='XZ', w=1.4, h=1.0))
+    box('sf_gut', (0, 2.45, 0.005), (80, 0.4, 0.02), toon('gutter', '#2a2c32', hthr=1), nofs=True)
+    box('sf_road', (0, 5.8, -0.06), (80, 7.0, 0.12), m_cobble('#525460'), nofs=True)
+    box('sf_curb2', (0, 9.4, 0.05), (80, 0.3, 0.22), m_stone('#8a8880', ax='XZ', w=1.4, h=1.0))
+    box('sf_walk2', (0, 11.0, 0.06), (80, 3.0, 0.2), toon('walk_sf', '#6e6e70', nz=0.08, thr=0.4, hthr=1, brick=dict(ax='XY', scale=1.0, w=1.25, h=1.1, mortar=0.012, var=0.9, mc=0.62)), nofs=True)
     cols = ['#6e3428', '#8a7a68', '#5e3026', '#6a5a50', '#7a4030']
     x = -24; k = 0
     while x < 24:
         w = 6.5 + (k % 3) * 0.7
-        townhouse('sfh%d' % k, (x + w / 2, 14.6, 0), w=w, floors=3 + (k % 2), col=cols[k % 5], stucco=(k % 2 == 1), d=6, seed=80 + k, lit=(),
+        townhouse('sfh%d' % k, (x + w / 2, 12.6, 0), w=w, floors=3 + (k % 2), col=cols[k % 5], stucco=(k % 2 == 1), d=6, seed=80 + k, lit=(),
                   shop=('#b8c0c8' if k % 2 == 0 else None), shopc=('#2a3a30', '#3a2a2a', '#2a2e3a')[k % 3], sign=(('BAKERY', 'TAILOR', 'PHARMACY')[k % 3] if k % 2 == 0 else None))
         x += w; k += 1
-    for k in range(4): gaslamp('sfgl%d' % k, (-15 + k * 10, 12.4, 0.16), lit=False)
-    gaslamp('sfnl', (-6.5, 3.4, 0.16), h=3.8, lit=False)
-    for k in range(3): bucket('sf_bk%d' % k, (7.5 + 0.6 * k, 2.8, 0.16), r=0.25, h=0.4, col='#6a6a68')
-    lathe('sf_post', (5.5, 3.6, 0.16), [(0.14, 0), (0.12, 0.9), (0.16, 0.95), (0.0, 1.05)], m_iron(), seg=10)
+    for k in range(4): gaslamp('sfgl%d' % k, (-15 + k * 10, 10.4, 0.16), lit=False)
+    gaslamp('sfnl', (-6.5, 1.4, 0.16), h=3.8, lit=False)
+    for k in range(3): bucket('sf_bk%d' % k, (7.5 + 0.6 * k, 0.8, 0.16), r=0.25, h=0.4, col='#6a6a68')
+    lathe('sf_post', (5.5, 1.6, 0.16), [(0.14, 0), (0.12, 0.9), (0.16, 0.95), (0.0, 1.05)], m_iron(), seg=10)
     layer('fg')
     yf = -6.5
     railing_iron('sf_fr', (edge(-1.2, yf), yf, -0.4), (edge(-0.55, yf), yf + 0.2, -0.4), h=1.3)
