@@ -631,8 +631,8 @@ def p_deerstalker():
     """猎鹿帽：花呢格（褐灰）帽冠 + 前后双檐 + 两侧护耳在顶部系结"""
     pcam(1.2, 0.15, tilt=22, lens=50)
     i0 = grp()
-    mt = toon('tweed', '#7a6a50', nz=0.25, nsc=14, hthr=1, patch=('#8a7c62', 9.0, 0.5))
-    mt2 = toon('tweed2', '#6a5a44', nz=0.25, nsc=14, hthr=1, patch=('#7a6c56', 9.0, 0.5))
+    mt = toon('tweed', '#7a6a50', nz=0.2, nsc=30, hthr=1, patch=('#867660', 40.0, 0.5), lines=('X', 30, 0.08, 0.2))
+    mt2 = toon('tweed2', '#6a5a44', nz=0.2, nsc=30, hthr=1, patch=('#766852', 40.0, 0.5), lines=('Z', 30, 0.08, 0.2))
     lathe('ds_crown', (0, 0, 0), [(0.3, 0), (0.31, 0.08), (0.29, 0.2), (0.21, 0.3), (0.1, 0.35), (0.0, 0.36)], mt, seg=32, sy=1.08)
     for sd in (-1, 1):
         vs = []; f = []; n = 12
@@ -852,7 +852,7 @@ def p_lace_glove():
     for r in range(3):
         for q in range(9):
             a = math.pi * (0.15 + 0.7 * q / 8)
-            disc('lg_hole%d_%d' % (r, q), (0.2 * math.cos(a) - 0.1, -0.22 - r * 0.12, 0.21 * math.sin(a) * 0.6 + 0.05), 0.018, emis('lace_holec', '#5a4a66'), seg=8, nofs=True)
+            rr = 0.2 + 0.03 * (r * 0.12 / 0.47); sphere('lg_hole%d_%d' % (r, q), (rr * math.cos(a), -0.25 - r * 0.12, rr * math.sin(a)), 0.016, emis('lace_holec', '#6a5a78'), sub=1, nofs=True)
     torus('lg_frill', (0, -0.62, 0), 0.23, 0.035, toon('lace_fr', '#2a2230', hthr=1, lines=('X', 30, 0.3, 0.5)), seg=40, rs=4, rot=(D(90), 0, 0))
 
 def p_bullet_shell():
@@ -864,7 +864,6 @@ def p_bullet_shell():
     j = grp(); lathe('bs2', (0, 0, 0), [(0.0, 0), (0.07, 0), (0.07, 0.015), (0.06, 0.025), (0.06, 0.3), (0.055, 0.32), (0.0, 0.32)], mb, seg=24)
     disc('bs2_m', (0, 0, 0.322), 0.04, emis('bs_dark', '#1a1410'), seg=16, nofs=True)
     grp_xf(j, Matrix.Translation((-0.18, -0.05, 0.06)) @ Matrix.Rotation(D(90), 4, 'Y') @ Matrix.Rotation(D(25), 4, 'X'))
-    for k in range(3): sphere('bs_sm%d' % k, (-0.33 - 0.05 * k, -0.08, 0.1 + 0.08 * k), 0.04 + 0.02 * k, emis('bs_smoke', '#c8c4bc', alpha=0.4), sub=2, disp=0.3, seed=k, nofs=True)
 
 def p_clown_mask():
     """小丑面具（占卜家途径·序列8）：白瓷半脸面具、上扬的红色笑唇、菱形泪痕眼妆、金边"""
@@ -872,7 +871,7 @@ def p_clown_mask():
     mw = toon('mask_w', '#f2eee6', shade='#c8c4c8', thr=0.38, hthr=1, nz=0.02)
     sphere('cm_face', (0, 0.0, 0), 0.38, mw, sc=(0.82, 0.38, 1.0), sub=4)
     for sd in (-1, 1):
-        sphere('cm_eye%d' % sd, (sd * 0.13, -0.13, 0.1), 0.06, emis('cm_hole', '#120e10'), sc=(1.3, 0.3, 0.75), sub=2, nofs=True)
+        sphere('cm_eye%d' % sd, (sd * 0.12, -0.13, 0.1), 0.045, emis('cm_hole', '#120e10'), sc=(1.3, 0.3, 0.75), sub=2, nofs=True)
         vs = [V((sd * 0.13, -0.135, -0.0)), V((sd * 0.16, -0.13, -0.08)), V((sd * 0.13, -0.12, -0.16)), V((sd * 0.1, -0.13, -0.08))]
         mkobj('cm_tear%d' % sd, vs, [(0, 1, 2, 3)], emis('cm_blue', '#2a4a9a'), nofs=True, recalc=False)
         ribbon('cm_brow%d' % sd, [V((sd * (0.06 + 0.07 * t), -0.14, 0.2 + 0.03 * math.sin(math.pi * t))) for t in [i / 6 for i in range(7)]], 0.012, emis('cm_ink', '#1a1418'), nofs=True)
@@ -935,8 +934,8 @@ def p_gravestone():
     cyl('gs_t', (0, -0.09, 1.1), (0, 0.09, 1.1), 0.45, 0.45, m, seg=28, smooth=False)
     box('gs_b', (0, -0.02, 0.06), (1.2, 0.4, 0.12), m)
     g = toon('gs_gild', '#c8c0a8', glow=False, hthr=1)
-    glyph('gs_n', '克莱恩·莫雷蒂', (0, -0.1, 0.95), 0.12, g, font='cjkb')
-    glyph('gs_y', '1323 — 1349', (0, -0.1, 0.75), 0.075, g, font='serif')
+    glyph('gs_n', '克莱恩·莫雷蒂', (0, -0.1, 0.95), 0.15, g, font='cjkb')
+    glyph('gs_y', '1323 — 1349', (0, -0.1, 0.72), 0.1, g, font='serif')
     glyph('gs_e', 'IN MEMORIAM', (0, -0.1, 1.25), 0.06, g, font='serif')
     box('gs_soil', (0, -0.5, 0.03), (1.3, 0.6, 0.06), toon('gs_soilc', '#3a3028', nz=0.3, nsc=4, hthr=1))
     for k in range(5):
@@ -973,7 +972,7 @@ def p_map():
 
 def p_projector():
     """老式放映机：铁灰机身 + 前后双片盘 + 黄铜镜头 + 手摇柄 + 三脚架"""
-    pcam(1.5, 0.75, tilt=8, lens=50)
+    pcam(2.0, 0.9, tilt=8, lens=50)
     mp = toon('fc_proj', '#2a2a2e', hthr=1); mm = m_gold('#9a8050')
     box('pj_body', (0, 0, 0.75), (0.8, 0.4, 0.55), mp, bevel=0.03)
     cyl('pj_lens', (-0.4, 0, 0.78), (-0.72, 0, 0.78), 0.1, 0.12, mm, seg=18)
