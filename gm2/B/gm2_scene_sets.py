@@ -1695,6 +1695,11 @@ def build_scene(key):
 # 出血：所有景按 2400×1350 渲（SceneLayers 以 1.25× 铺 1920 宽），四周天然余量 12.5%；fg 再 ×1.06。鼓点震动 ±12px/缩放 1.5% 不会露边。
 
 FONTF['cjk'] = 'NotoSansSC-gm2.otf'; FONTF['cjkb'] = 'NotoSansSC-gm2.otf'  # 本篇 CJK 子集（克莱恩·莫雷蒂 等），Noto Sans SC OFL
+# 无高光斑：gm2 渲染里 toon 默认不出高光带（hthr=1）；只有显式给 hthr 的（金/铁小件）保留
+_toon_gm1 = toon
+def toon(*a, **kw):
+    if len(a) < 6: kw.setdefault('hthr', 1.0)
+    return _toon_gm1(*a, **kw)
 # ---------- gm2 helpers ----------
 def chain(name, p0, p1, link=0.28, r=0.035, col='#2a2a30', sag=0.0, mat=None):
     """铁链：沿 p0→p1（可下垂）交替正交的椭圆环"""
@@ -1981,7 +1986,7 @@ def sc_backlund_city():
     for k in range(2): lathe('bc_twr%d' % k, d + V((-14 + 28 * k, -6, 28)), [(3, 0), (3, 10), (0, 18)], mt, seg=8)
     layer('mid')
     box('bc_ground', (0, 120, -4.0), (500, 280, 0.2), toon('bc_gnd', '#3a362e', hthr=1), nofs=True)
-    rows = [(14, 0.0), (26, 3.5), (40, -2.0), (56, 2.5), (74, -1.0), (96, 1.5)]
+    rows = [(22, 0.0), (34, 3.5), (48, -2.0), (64, 2.5), (82, -1.0), (102, 1.5)]
     k = 0
     for r, (y, off) in enumerate(rows):
         x = -64 - r * 6 + off
@@ -1992,9 +1997,9 @@ def sc_backlund_city():
     for k in range(5): factory_chimney('bc_mfc%d' % k, (-40 + k * 20 + (k % 2) * 6, 60 + (k % 3) * 14, -2), h=22 + (k % 3) * 4, r=1.1, col='#4e3a30', smoke='#7a6c54', band='#2a2420')
     layer('fg')
     yf = -5.5
-    box('bc_ridge', (0, yf + 1.2, 12.0), (40, 2.0, 0.5), toon('bc_roof_fg', '#3a3a3e', lines=('X', 3.5, 0.12, 0.45), hthr=1))
-    railing_iron('bc_rail', (edge(-1.2, yf + 1), yf + 0.8, 12.2), (edge(-0.35, yf + 1), yf + 0.8, 12.2), h=0.9)
-    chimney('bc_fch', (edge(0.8, yf), yf + 1.0, 12.0), h=2.6, w=1.2, col='#5a3a2c', pots=3)
+    box('bc_ridge', (0, yf + 1.2, 11.45), (40, 2.0, 0.5), toon('bc_roof_fg', '#3a3a3e', lines=('X', 3.5, 0.12, 0.45), hthr=1))
+    railing_iron('bc_rail', (edge(-1.2, yf + 1), yf + 0.8, 11.7), (edge(-0.55, yf + 1), yf + 0.8, 11.7), h=0.6)
+    chimney('bc_fch', (edge(0.92, yf), yf + 1.0, 11.6), h=1.6, w=0.8, col='#5a3a2c', pots=3)
 
 def sc_station():
     """廷根蒸汽火车站台（开往首都贝克兰德）：铸铁柱 + 拱形玻璃穹顶棚、右侧轨道上冒蒸汽的机车车头与后续车厢、站台长椅/行李箱/站牌 TINGEN、煤气灯、远端出口雾。站台中央留人。"""
@@ -2125,7 +2130,6 @@ def sc_fog_street():
     disc('fs_clkf', c + V((0, -2.05, 20)), 1.3, emis('fs_clkface', '#c8b080', fog=True), seg=24, rot=(D(90), 0, 0))
     layer('mid')
     street_ground('fs', road_w=6.0, walk_w=3.5, cob='#3e3c38', flag='#5a5852', curb='#7a7870')
-    for k in range(7): box('fs_wet%d' % k, ((-1) ** k * 1.4 + 0.3 * k % 1, 1 + k * 5, 0.005), (0.16, 2.2, 0.01), emis('fs_wetc', '#7a6e56', fog=True, alpha=0.5), nofs=True)
     cols = ['#8a8070', '#6e6658', '#7a6e5e', '#5e4a3c', '#8e8474', '#6a5a4a']
     k = 0
     for s_ in (-1, 1):
@@ -2369,7 +2373,7 @@ def sc_redglove_cellar():
     yf = -5.5
     mi = m_iron()
     for sd in (-1, 1):  # 近景铁门栅（两侧）
-        x0 = edge(sd * 0.78, yf)
+        x0 = edge(sd * 0.64, yf)
         for q in range(4): cyl('rg_fbar%d_%d' % (sd, q), (x0 + sd * q * 0.32, yf, -1.0), (x0 + sd * q * 0.32, yf, 5.0), 0.05, 0.05, mi, seg=8)
         for z in (0.2, 3.4): box('rg_fbh%d_%.1f' % (sd, z), (x0 + sd * 0.5, yf, z), (1.2, 0.08, 0.12), mi)
     barrel('rg_fb0', (edge(-0.62, yf), yf + 0.6, -0.6), r=0.5, h=1.2, col='#4a3424')
@@ -2397,12 +2401,12 @@ def sc_cemetery():
                 headstone('cm_hs%d_%d_%d' % (row, sd, q), (x, y + rnd.uniform(-0.6, 0.6), 0), w=rnd.uniform(0.55, 0.8), h=rnd.uniform(0.8, 1.3),
                           col=rnd.choice(('#2e3036', '#3a3c42', '#26282e')), kind='cross' if rnd.random() < 0.3 else 'round', tilt=D(rnd.uniform(-6, 6)), rotz=D(rnd.uniform(-8, 8)))
     headstone('cm_klein', (2.6, 2.6, 0), w=1.0, h=1.5, col='#2a2c32', text=None)
-    glyph('cm_kln', '克莱恩·莫雷蒂', (2.6, 2.5, 0.95), 0.12, toon('cm_gild', '#c8c0a8', glow=False, hthr=1), font='cjkb')
-    glyph('cm_kly', '1323 — 1349', (2.6, 2.5, 0.75), 0.08, toon('cm_gild', '#c8c0a8', glow=False, hthr=1), font='serif')
+    glyph('cm_kln', '克莱恩·莫雷蒂', (2.6, 2.5, 1.0), 0.15, toon('cm_gild', '#c8c0a8', glow=False, hthr=1), font='cjkb')
+    glyph('cm_kly', '1323 — 1349', (2.6, 2.5, 0.78), 0.1, toon('cm_gild', '#c8c0a8', glow=False, hthr=1), font='serif')
     box('cm_fresh', (2.6, 1.6, 0.06), (1.0, 1.9, 0.14), toon('cm_soil', '#4a3e34', nz=0.3, nsc=3, hthr=1), bevel=0.05)
-    torus('cm_wreath', (2.6, 2.4, 0.75), 0.28, 0.07, toon('cm_wr', '#3a4a36', nz=0.3, nsc=8, hthr=1), seg=24, rs=6, rot=(D(80), 0, 0))
+    torus('cm_wreath', (2.6, 2.1, 0.2), 0.3, 0.07, toon('cm_wr', '#3a4a36', nz=0.3, nsc=8, hthr=1), seg=24, rs=6, rot=(D(65), 0, 0))
     for q in range(8):
-        a = 2 * math.pi * q / 8; sphere('cm_fl%d' % q, (2.6 + 0.28 * math.cos(a), 2.33, 0.75 + 0.28 * math.sin(a)), 0.06, toon('cm_flw', '#f0eee8', hthr=1), sub=1)
+        a = 2 * math.pi * q / 8; sphere('cm_fl%d' % q, (2.6 + 0.3 * math.cos(a), 2.05, 0.2 + 0.3 * math.sin(a) * 0.45), 0.06, toon('cm_flw', '#f0eee8', hthr=1), sub=1)
     angel_statue('cm_angel', (-4.2, 9.0, 0), s=1.0)
     for k in range(3): dead_tree('cm_tr%d' % k, ((-1) ** k * (8 + k), 6 + k * 8, 0), 6 + k, seed=k + 610, col='#3a3a3e')
     railing_iron('cm_fence', (-14, 34, 0), (-1.4, 34, 0), h=1.6)
@@ -2421,7 +2425,7 @@ def sc_duel_fog():
     layer('far')
     mc = toon('df_cl3', '#5e5862', shade='#3e3842', nz=0.15, nsc=0.6, hthr=1, thr=0.38)
     for k in range(8): cloud('dfcl%d' % k, (-40 + k * 11.5, 45 + (k % 3) * 7, 2 + (k % 2) * 4), 6 + (k % 3), mc, seed=k + 800, n=7, flat=0.5)
-    ec = V((0, 70, 13)); eye = [(math.cos(math.pi * i / 20) * 14, math.sin(math.pi * i / 20) * 5.0) for i in range(21)] + [(math.cos(math.pi * i / 20) * 14, -math.sin(math.pi * i / 20) * 5.0) for i in range(19, 0, -1)]
+    ec = V((0, 70, 18)); eye = [(math.cos(math.pi * i / 20) * 14, math.sin(math.pi * i / 20) * 5.0) for i in range(21)] + [(math.cos(math.pi * i / 20) * 14, -math.sin(math.pi * i / 20) * 5.0) for i in range(19, 0, -1)]
     mkobj('df_eye', [ec + V((x, 0, z)) for x, z in eye], [tuple(range(len(eye)))], emis('df_eyec', '#8a7e86', alpha=0.35, fog=False), nofs=True, recalc=False)
     mkobj('df_eyei', [ec + V((x * 0.95, -0.2, z * 0.86)) for x, z in eye], [tuple(range(len(eye)))], emis('df_eyed', '#3a3038', alpha=0.4), nofs=True, recalc=False)
     vs = [ec + V((x * 0.18, -0.4, z * 0.95)) for x, z in eye]; mkobj('df_pupil', vs, [tuple(range(len(vs)))], emis('df_pup', '#a83a2e', alpha=0.55), nofs=True, recalc=False)
@@ -2486,11 +2490,11 @@ def sc_logo_bg():
         cloud('lg_fc%d' % k, (x, 1.0, z), s, mfog, seed=k + 900, n=7, flat=0.5); NOFS.objects.link(OBJS[-1])
     layer('fg')
     for sd in (-1, 1):
-        pipe('lg_fpipe%d' % sd, [(sd * 8.0, -3.5, -6.5), (sd * 6.2, -3.5, -4.6), (sd * 5.6, -3.0, -4.6)], r=0.45, col='#6a4a2a')
-        cyl('lg_fmouth%d' % sd, (sd * 5.7, -3.05, -4.6), (sd * 5.4, -2.9, -4.6), 0.62, 0.66, toon('pipe_#6a4a2a', '#6a4a2a', hthr=1), seg=16)
-        disc('lg_fhole%d' % sd, (sd * 5.38, -2.88, -4.6), 0.5, emis('lg_fhc', '#140e0a'), seg=20, rot=(0, D(90 * sd), 0), nofs=True)
+        pipe('lg_fpipe%d' % sd, [(sd * 6.5, -3.5, -3.8), (sd * 4.8, -3.5, -2.0), (sd * 4.3, -3.2, -2.0)], r=0.32, col='#6a4a2a')
+        cyl('lg_fmouth%d' % sd, (sd * 4.35, -3.25, -2.0), (sd * 4.05, -3.1, -2.0), 0.45, 0.5, toon('pipe_#6a4a2a', '#6a4a2a', hthr=1), seg=16)
+        disc('lg_fhole%d' % sd, (sd * 4.03, -3.09, -2.0), 0.38, emis('lg_fhc', '#140e0a'), seg=20, rot=(0, D(90 * sd), 0), nofs=True)
         mst = toon('lg_steam', '#c8cad0', shade='#9a9ca4', nz=0.12, nsc=0.6, hthr=1, thr=0.3)
-        for q in range(3): cloud('lg_fst%d_%d' % (sd, q), (sd * (5.0 - 0.8 * q), -3.0, -4.2 + 0.5 * q), 0.6 + 0.3 * q, mst, seed=q + 940 + sd, n=5, flat=0.7); NOFS.objects.link(OBJS[-1])
+        for q in range(3): cloud('lg_fst%d_%d' % (sd, q), (sd * (3.7 - 0.6 * q), -3.0, -1.8 + 0.35 * q), 0.4 + 0.2 * q, mst, seed=q + 940 + sd, n=5, flat=0.7); NOFS.objects.link(OBJS[-1])
 
 def sc_tingen_room():
     """克莱恩廷根旧屋（夜）：左侧书桌（台灯亮、摊开笔记、立着的合影相框、墨水羽毛笔）、后墙书架与小窗（窗外廷根夜雾）、右侧衣帽架挂风衣礼帽、窄床一角。人物站位中央偏右 y≈0；前景左下椅背。"""
@@ -2621,8 +2625,8 @@ def sc_dark_alley():
     box('da_endgap', (0.6, 23.7, 2.4), (2.0, 0.1, 4.8), emis('da_gapc', '#6a5444', fog=True))
     layer('mid')
     box('da_floor', (0, 8, -0.06), (4.2, 40, 0.12), m_cobble('#2e2a26', w=0.32, h=0.22), nofs=True)
-    box('da_gutter', (0, 8, 0.002), (0.4, 40, 0.01), emis('da_wet', '#4a3e34', fog=True), nofs=True)
-    for k in range(5): box('da_puddle%d' % k, ((-1) ** k * 0.6, 1 + k * 4, 0.004), (0.8, 1.4, 0.01), emis('da_wet2', '#5a4a3c', fog=True, alpha=0.6), nofs=True)
+    box('da_gutter', (0, 8, 0.002), (0.3, 40, 0.01), toon('da_gut', '#201c1a'), nofs=True)
+    for k in range(3): puddle('da_pud%d' % k, ((-1) ** k * 0.5, 2 + k * 5, 0), 0.6, 0.9, col='#3a302a', hi='#8a6a50', seed=k + 20)
     for sd in (-1, 1):
         box('da_wall%d' % sd, (sd * 2.3, 8, 6), (0.4, 40, 12), m_brick(('#3a2a24', '#34262a')[sd > 0], ax='YZ', name='da_brk%d' % sd))
         for k in range(3):
@@ -2638,11 +2642,12 @@ def sc_dark_alley():
     lathe('da_lampg', lc, [(0.1, 0), (0.18, 0.35), (0.0, 0.35)], emis('da_lampgl', '#ffc890'), seg=4, smooth=False, rot=D(45))
     lathe('da_lampc', lc + V((0, 0, 0.34)), [(0.24, 0), (0.0, 0.2)], m_iron(), seg=4, smooth=False, rot=D(45))
     halo('da_lamph', lc + V((0, -0.4, 0.15)), 2.4, '#ffa060', 0.5, 2.2)
-    for k in range(3): halo('da_fogh%d' % k, (0.4, 14 + k * 3, 2.5 + k * 0.4), 3.5, '#8a6a5a', 0.16, 1.6)
+    for k in range(3): halo('da_fogh%d' % k, (0.4, 14 + k * 3, 2.5 + k * 0.4), 4.5, '#b07a5a', 0.2, 1.6)
+    halo('da_endglow', (0.6, 23.4, 3.0), 5.0, '#c08a64', 0.3, 1.5)
     layer('fg')
     yf = -5.0
     for k in range(3): crate('da_fcr%d' % k, (edge(-0.8, yf) + 0.5 * k, yf + 0.3 * k, -0.6 + (0.65 if k == 2 else 0)), 0.7, rot=0.2 * k, col='#2e2418')
-    box('da_fplank', (edge(0.85, yf), yf, 0.3), (0.2, 0.1, 2.6), m_wood('#3a2a1c'), rot=0.0)
+    box('da_fplank', (edge(0.9, yf), yf, -0.2), (0.14, 0.08, 1.6), m_wood('#3a2a1c'), rot=0.0)
     piv(OBJS[-1]).rotation_euler = (0, D(-14), 0)
 
 def sc_film_card():
@@ -2653,7 +2658,7 @@ def sc_film_card():
     box('fc_scr', (-2.4, 4.8, 2.4), (2.6, 0.05, 1.7), emis('fc_scrc', '#2a2620'))
     layer('mid')
     box('fc_floor', (0, 0, -0.1), (20, 14, 0.2), m_floor('#14100c', ax='YX'), nofs=True)
-    tc = V((3.4, 1.6, 0)); mw = m_wood('#2a1a10')
+    tc = V((2.5, 1.6, 0)); mw = m_wood('#2a1a10')
     box('fc_tab', tc + V((0, 0, 0.8)), (1.6, 1.0, 0.07), mw)
     for i in (-1, 1):
         for jj in (-1, 1): box('fc_tl%d%d' % (i, jj), tc + V((i * 0.7, jj * 0.4, 0.4)), (0.07, 0.07, 0.8), mw)
@@ -2667,7 +2672,8 @@ def sc_film_card():
             a = 2 * math.pi * q / 5; disc('fc_rh%d_%d' % (k, q), tc + V((dx + 0.22 * math.cos(a), -0.06, 1.85 + 0.22 * math.sin(a))), 0.08, emis('fc_rhc', '#0a0908'), seg=12, rot=(D(90), 0, 0), nofs=True)
         cyl('fc_arm%d' % k, tc + V((dx * 0.6, 0, 1.45)), tc + V((dx, 0, 1.85)), 0.03, 0.03, mm, seg=6)
     cyl('fc_crank', tc + V((0.42, -0.1, 1.1)), tc + V((0.6, -0.25, 1.0)), 0.025, 0.025, mm, seg=6)
-    light_beam('fc_beam', tc + V((-0.8, 0, 1.2)), (-2.4, 4.7, 2.4), 0.12, '#fff0c8', alpha=0.14)
+    light_beam('fc_beam', tc + V((-0.8, 0, 1.2)), (-2.4, 4.7, 2.4), 0.9, '#fff0c8', alpha=0.1)
+    light_beam('fc_beam2', tc + V((-0.8, 0, 1.2)), (-2.4, 4.7, 2.4), 0.4, '#fff8e0', alpha=0.1)
     halo('fc_ph', tc + V((-0.9, -0.2, 1.2)), 0.8, '#fff0c8', 0.35, 2.0)
     rc = V((-3.4, 0.8, 0))
     box('fc_tab2', rc + V((0, 0, 0.75)), (1.4, 0.9, 0.07), mw)
