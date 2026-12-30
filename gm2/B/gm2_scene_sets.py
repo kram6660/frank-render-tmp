@@ -1694,6 +1694,7 @@ def build_scene(key):
 # 约定同 gm1：相机在 -Y 看 +Y；人物站位 mid 层 y≈0、|x|≤3 留空；相机高 1.5–1.8、lens 24–28。
 # 出血：所有景按 2400×1350 渲（SceneLayers 以 1.25× 铺 1920 宽），四周天然余量 12.5%；fg 再 ×1.06。鼓点震动 ±12px/缩放 1.5% 不会露边。
 
+FONTF['cjk'] = 'NotoSansSC-gm2.otf'; FONTF['cjkb'] = 'NotoSansSC-gm2.otf'  # 本篇 CJK 子集（克莱恩·莫雷蒂 等），Noto Sans SC OFL
 # ---------- gm2 helpers ----------
 def chain(name, p0, p1, link=0.28, r=0.035, col='#2a2a30', sag=0.0, mat=None):
     """铁链：沿 p0→p1（可下垂）交替正交的椭圆环"""
@@ -1860,8 +1861,58 @@ def puddle(name, c, rx, ry, col='#3a3a2c', hi='#7a7a62', seed=0):
 def crate(name, c, s=0.6, rot=0.0, col='#5a4428'):
     return box(name, (c[0], c[1], c[2] + s / 2), (s, s, s), toon('crate_' + col, col, lines=('X', 3 / s * 0.6, 0.1, 0.5), hthr=1), rot=rot)
 
+
+def checker_flat(name, x0, x1, y0, y1, size, c1='#e8e4dc', c2='#1e1c20', z=0.0):
+    """棋盘大理石地（无高光带，纯平涂两色）"""
+    nx, ny = int((x1 - x0) / size), int((y1 - y0) / size)
+    for par, col in ((0, c1), (1, c2)):
+        vs = []; f = []
+        for j in range(ny):
+            for i in range(nx):
+                if (i + j) % 2 != par: continue
+                xa, ya = x0 + i * size, y0 + j * size; b = len(vs)
+                vs += [V((xa, ya, z)), V((xa + size, ya, z)), V((xa + size, ya + size, z)), V((xa, ya + size, z))]; f.append((b, b + 1, b + 2, b + 3))
+        mkobj('%s_%d' % (name, par), vs, f, toon('marbf_' + col, col, nz=0.04, nsc=1.5, hthr=1, thr=0.4), nofs=True, recalc=False)
+
+def city_block(name, x, y, z0, w, d, h, col, roof, seed=0, lit=0.12, litc='#e8c078', dark='#3a3a38', mansard_=False):
+    """远景连排楼（轻量）：楼身 + 坡顶 + 烟囱 + 窗格（合并为两块网格），立面朝 -Y"""
+    rnd = random.Random(seed); i0 = grp()
+    box(name + '_b', (0, d / 2, h / 2), (w, d, h), toon('cb_' + col, col, nz=0.1, nsc=0.3, hthr=1, thr=0.4, lines=('Z', 1.0 / 3.0, 0.04, 0.5)))
+    mr = toon('cbr_' + roof, roof, lines=('X', 3.5, 0.12, 0.45), nz=0.08, hthr=1)
+    if mansard_: mansard(name + '_r', w, d, h + 0.1, 2.0, mr)
+    else: gable_roof(name + '_r', w, d, h + 0.1, 2.0, mr)
+    for k in range(2):
+        cx = (-w / 2 + 0.7) if k == 0 else (w / 2 - 0.7); ch = 1.4 + rnd.uniform(0, 1.0)
+        box('%s_c%d' % (name, k), (cx, d * 0.5, h + 1.1 + ch / 2), (0.9, 0.6, ch), toon('cbc_' + col, cmix(col, '#2a1a14', 0.25), hthr=1))
+        for q in range(rnd.choice((2, 3))): cyl('%s_cp%d_%d' % (name, k, q), (cx - 0.3 + q * 0.3, d * 0.5, h + 1.1 + ch), (cx - 0.3 + q * 0.3, d * 0.5, h + 1.5 + ch), 0.09, 0.08, toon('chpot', '#8a5a3a', hthr=1), seg=6, smooth=False)
+    nf = max(2, int(h / 3.0)); nc = max(2, int(w / 2.0)); L = ([], [])
+    for f_ in range(nf):
+        for i in range(nc):
+            xx = -w / 2 + w * (i + 0.5) / nc; zz = f_ * h / nf + h / nf * 0.55
+            L[0 if rnd.random() < lit else 1].append((xx, zz))
+    for li, pts in enumerate(L):
+        if not pts: continue
+        vs = []; f = []
+        for (xx, zz) in pts:
+            b = len(vs); vs += [V((xx - 0.45, -0.03, zz - 0.65)), V((xx + 0.45, -0.03, zz - 0.65)), V((xx + 0.45, -0.03, zz + 0.65)), V((xx - 0.45, -0.03, zz + 0.65))]; f.append((b, b + 1, b + 2, b + 3))
+        mkobj('%s_w%d' % (name, li), vs, f, emis('cbw_' + (litc if li == 0 else dark), litc if li == 0 else dark, fog=True), nofs=True, recalc=False)
+    grp_xf(i0, Matrix.Translation((x, y, z0)))
+
+def marionette(name, c, s=1.0, col='#8a6a4a', cloth='#5a1a1e', tilt=0.0, top=None):
+    """悬挂木偶（关节木偶 + 提线），局部原点=头顶"""
+    i0 = grp(); mw = toon('mar_' + col, col, hthr=1, thr=0.42); mc = toon('marc_' + cloth, cloth, hthr=1)
+    sphere(name + '_h', (0, 0, -0.12 * s), 0.12 * s, mw, sub=2)
+    box(name + '_t', (0, 0, -0.45 * s), (0.26 * s, 0.14 * s, 0.38 * s), mc, bevel=0.02 * s)
+    for sd in (-1, 1):
+        cyl('%s_a%d' % (name, sd), (sd * 0.16 * s, 0, -0.3 * s), (sd * 0.22 * s, 0, -0.62 * s), 0.035 * s, 0.03 * s, mw, seg=6)
+        cyl('%s_l%d' % (name, sd), (sd * 0.07 * s, 0, -0.64 * s), (sd * 0.09 * s, 0, -1.05 * s), 0.04 * s, 0.035 * s, mw, seg=6)
+        sphere('%s_j%d' % (name, sd), (sd * 0.22 * s, 0, -0.63 * s), 0.035 * s, mw, sub=1)
+    for (px, pz) in ((0, 0), (-0.22, -0.62), (0.22, -0.62)):
+        cyl('%s_s%.2f' % (name, px), (px * s, 0, pz * s), (px * s * 0.4, 0, (top or 3.0) * s), 0.004, 0.004, emis('mar_str', '#d8d0c0', alpha=0.7), seg=4, smooth=False, nofs=True)
+    grp_xf(i0, Matrix.Translation(V(c)) @ Matrix.Rotation(tilt, 4, 'Y'))
+
 # ======================= 场景 =======================
-def sc_backlund_slum():
+def sc_slum_street():
     """贝克兰德东区贫民窟街（大雾霾）：熏黑砖楼两侧逼仄、晾衣绳破布横跨、泥泞石子路中央污水塘、满地秸秆、破推车/木箱/烂桶，远处工厂烟囱林立吐黄烟。左侧门阶留给坐街边的穷人。"""
     camera((0, -11, 1.6), (0, 30, 2.5), lens=25)
     layer('far')
@@ -1908,11 +1959,12 @@ def sc_backlund_slum():
     yf = -6.0
     for k in range(3): crate('bs_fcr%d' % k, (edge(0.82, yf) + 0.4 * k, yf + 0.3 * k, -0.6 + (0.62 if k == 2 else 0)), 0.65, rot=0.15 * k)
     drape('bs_frag', edge(-1.15, yf), edge(-0.7, yf), 4.2, 0.6, yf, toon('rag_f', '#6a5e4c', nz=0.3, nsc=2, hthr=1, lines=('X', 2.4, 0.15, 0.4)), side_gather=0.5, folds=6)
+    sphere('bs_fsack', (edge(0.62, yf), yf - 0.2, -0.55), 0.5, toon('sack', '#8a7a5a', nz=0.3, nsc=3, hthr=1, lines=('Z', 6, 0.08, 0.6)), sc=(1.3, 0.9, 0.7), sub=2, disp=0.2, seed=8)
     grass('bs_fstr', (edge(0.0, yf), yf, -0.75), (1.4, 0.3), 70, 0.5, '#c0a868', seed=77, lean=1.0)
     straw_scatter('bs_fstr2', (edge(0.1, yf), yf + 0.3, -0.75), (2.0, 0.6), 50, seed=78)
 
 def sc_backlund_city():
-    """贝克兰德大都会远景（500 万人口）：高处俯瞰连绵屋顶与烟囱帽，远处烟囱林立吐黄烟、钟塔与圆顶大教堂、塔桥剪影，昏日在雾霾里。前景屋脊护栏+烟囱（人物可立于前景屋脊后侧看城）。"""
+    """贝克兰德大都会远景（500 万人口）：高处俯瞰连绵屋顶与烟囱帽，远处烟囱林立吐黄烟、钟塔与皇宫圆顶剪影，昏日在雾霾里。前景屋脊 + 烟囱管（人物可立于前景屋脊后侧看城）。"""
     camera((0, -10, 13.5), (0, 90, 9.0), lens=26)
     layer('far')
     skyline('bc_s1', -160, 160, 260, 10, 24, '#7e7058', seed=31, chim=0.95)
@@ -1929,69 +1981,28 @@ def sc_backlund_city():
     for k in range(2): lathe('bc_twr%d' % k, d + V((-14 + 28 * k, -6, 28)), [(3, 0), (3, 10), (0, 18)], mt, seg=8)
     layer('mid')
     box('bc_ground', (0, 120, -4.0), (500, 280, 0.2), toon('bc_gnd', '#3a362e', hthr=1), nofs=True)
-    rows = [(14, 0.0), (26, 3.5), (40, -2.0), (56, 2.5), (74, -1.0)]
+    rows = [(14, 0.0), (26, 3.5), (40, -2.0), (56, 2.5), (74, -1.0), (96, 1.5)]
     k = 0
     for r, (y, off) in enumerate(rows):
-        x = -60 + off
-        while x < 60:
-            w = 6 + (k % 3) * 1.2
-            townhouse('bct%d' % k, (x + w / 2, y + (k % 2) * 1.5, -1 - r * 0.8), w=w, floors=3 + (k % 2), col=('#5e4030', '#6a5a48', '#4e3a2e', '#7a6a56')[k % 4], trim='#a49a84', roof=('#3a3a3e', '#4a4440', '#34383e')[k % 3],
-                      d=7, lit=(0.08,), dark='#3a3a38', seed=k + 300, stucco=(k % 4 == 1), chimneys=2, roof_kind='mansard' if k % 5 == 2 else 'gable', door=False, glass_fog=True)
+        x = -64 - r * 6 + off
+        while x < 64 + r * 6:
+            w = 6 + (k % 3) * 1.2; h = 9 + (k % 2) * 3
+            city_block('bct%d' % k, x + w / 2, y + (k % 2) * 1.5, -1 - r * 0.8, w, 7, h, ('#5e4030', '#6a5a48', '#4e3a2e', '#7a6a56')[k % 4], ('#3a3a3e', '#4a4440', '#34383e')[k % 3], seed=k + 300, mansard_=(k % 5 == 2))
             x += w + 0.2; k += 1
+    for k in range(5): factory_chimney('bc_mfc%d' % k, (-40 + k * 20 + (k % 2) * 6, 60 + (k % 3) * 14, -2), h=22 + (k % 3) * 4, r=1.1, col='#4e3a30', smoke='#7a6c54', band='#2a2420')
     layer('fg')
     yf = -5.5
     box('bc_ridge', (0, yf + 1.2, 12.0), (40, 2.0, 0.5), toon('bc_roof_fg', '#3a3a3e', lines=('X', 3.5, 0.12, 0.45), hthr=1))
     railing_iron('bc_rail', (edge(-1.2, yf + 1), yf + 0.8, 12.2), (edge(-0.35, yf + 1), yf + 0.8, 12.2), h=0.9)
     chimney('bc_fch', (edge(0.8, yf), yf + 1.0, 12.0), h=2.6, w=1.2, col='#5a3a2c', pots=3)
 
-def sc_tingen_desk():
-    """廷根旧屋书桌（夜）：前景书桌台面（台灯亮、书摞、墨水瓶羽毛笔、摊开笔记本、中央留空放合影），后方单身小屋：书架、窄床一角、挂衣钩风衣、结霜小窗夜蓝。人物坐于桌后 y≈0（桌面在 fg 遮腰）。"""
-    camera((0, -4.2, 1.55), (0, 4, 1.25), lens=28)
-    room('td', W=4.2, Y1=3.4, Y0=-6, H=3.2, paper='#4a4a3a', stripe=0.3, dado='#3a2a1e', floor='#3a2a1e', ceil='#2a2620', cornice='#b8ae98', dado_h=0.9)
-    layer('far')
-    j = grp(); curtain_window('td_win', (0, 0, 0), w=0.9, h=1.2, glass='#2a3a58', drape_col='#5a4a3a', gilt='#7a6a4a', frame='#c8c0b0', panes=(2, 2), valance=False, frost=True)
-    grp_xf(j, Matrix.Translation((1.9, 3.38, 1.9)))
-    # 书架（左后）
-    bc = V((-2.3, 3.0, 0)); mw = m_wood('#3a2618')
-    box('td_shf', bc + V((0, 0, 1.1)), (1.6, 0.4, 2.2), mw)
-    rnd = random.Random(4)
-    for s in range(4):
-        z = 0.3 + s * 0.5; x = -0.7
-        box('td_shb%d' % s, bc + V((0, -0.05, z - 0.04)), (1.5, 0.36, 0.04), toon('wood_dk', '#2a1a10', hthr=1))
-        while x < 0.65:
-            w = rnd.uniform(0.05, 0.11); h = rnd.uniform(0.28, 0.42)
-            box('td_bk%d_%.2f' % (s, x), bc + V((x + w / 2, -0.12, z + h / 2)), (w, 0.26, h), toon('book_%d' % rnd.randint(0, 4), ('#5a2a22', '#2a3a4a', '#4a4a2a', '#6a5a3a', '#3a2a3a')[rnd.randint(0, 4)], hthr=1))
-            x += w + 0.01
-    portrait('td_pt', (0.0, 3.32, 2.2), w=0.5, h=0.62, bg='#3a3428', coat='#2a2a2a')
-    layer('mid')
-    # 窄床一角（右）+ 挂衣钩风衣 + 椅背
-    box('td_bed', (2.9, 1.8, 0.4), (1.2, 2.4, 0.3), toon('td_bedq', '#5a5a4a', nz=0.2, hthr=1, lines=('X', 2.0, 0.1, 0.5)), bevel=0.05)
-    for i in (-1, 1): cyl('td_bpost%d' % i, (2.35 + 1.1 * (i > 0), 2.95, 0), (2.35 + 1.1 * (i > 0), 2.95, 1.0), 0.04, 0.04, m_iron(), seg=6)
-    hat_stand('td_hat', (-3.2, 1.4, 0))
-    box('td_chairb', (0, 1.2, 1.05), (0.7, 0.06, 0.6), m_wood('#3a2416'))
-    for sd in (-1, 1): box('td_chairp%d' % sd, (sd * 0.32, 1.2, 0.6), (0.06, 0.06, 1.2), m_wood('#3a2416'))
-    layer('fg')
-    dc = V((0, -1.25, 0)); md = m_wood('#4a2e1c')
-    box('td_desk', dc + V((0, 0, 0.76)), (3.6, 1.1, 0.07), toon('desktop', '#4a2e1c', nz=0.06, hthr=1, lines=('X', 4, 0.04, 0.3)))
-    box('td_apron', dc + V((0, -0.5, 0.62)), (3.5, 0.06, 0.22), md)
-    for i in (-1, 1): box('td_leg%d' % i, dc + V((i * 1.7, -0.45, 0.35)), (0.09, 0.09, 0.7), md)
-    lathe('td_lamp', dc + V((-1.25, 0.15, 0.8)), [(0.12, 0), (0.14, 0.04), (0.05, 0.08), (0.04, 0.3), (0.11, 0.34), (0.14, 0.42), (0.1, 0.48), (0.0, 0.48)], toon('brass', '#9a7a40', thr=0.45, hthr=0.9), seg=14)
-    lathe('td_lampg', dc + V((-1.25, 0.15, 1.28)), [(0.1, 0), (0.12, 0.12), (0.07, 0.3), (0.0, 0.32)], emis('td_lampglass', '#ffe0a0', alpha=0.85), seg=14)
-    flame('td_lampf', dc + V((-1.25, 0.15, 1.3)), 0.1, 0.035, seed=8, halo_r=1.3, halo_col='#ffb860', tongues=1)
-    for k in range(4): box('td_book%d' % k, dc + V((1.25 + 0.02 * k, 0.2, 0.84 + 0.07 * k)), (0.55 - 0.03 * k, 0.4, 0.065), toon('tdb_%d' % k, ('#5a2a22', '#2a3a4a', '#6a5a3a', '#3a2a3a')[k], hthr=1), rot=0.08 * k)
-    lathe('td_ink', dc + V((0.85, 0.25, 0.8)), [(0.05, 0), (0.06, 0.06), (0.03, 0.09), (0.0, 0.1)], toon('inkw', '#1a1e2a', hthr=0.85), seg=10)
-    ribbon('td_quill', [dc + V((0.85 + 0.03 * t, 0.25 + 0.02 * t, 0.86 + 0.28 * t)) for t in [i / 6 for i in range(7)]], 0.05, toon('quill', '#e8e0d0', hthr=1))
-    for sd in (-1, 1):
-        mkobj('td_note%d' % sd, [dc + V((0.5 * (sd > 0) - 0.5 + 0.1 * sd, -0.25, 0.805)), dc + V((0.5 * (sd > 0) + 0.1 * sd, -0.25, 0.805)), dc + V((0.5 * (sd > 0) + 0.1 * sd, 0.15, 0.805)), dc + V((0.5 * (sd > 0) - 0.5 + 0.1 * sd, 0.15, 0.805))],
-              [(0, 1, 2, 3)], toon('notep', '#e8dcc0', hthr=1), recalc=False)
-    for q in range(5): box('td_nl%d' % q, dc + V((-0.15, -0.18 + q * 0.06, 0.81)), (0.4, 0.008, 0.002), emis('td_nlink', '#6a6050'))
-
-def sc_train_platform():
+def sc_station():
     """廷根蒸汽火车站台（开往首都贝克兰德）：铸铁柱 + 拱形玻璃穹顶棚、右侧轨道上冒蒸汽的机车车头与后续车厢、站台长椅/行李箱/站牌 TINGEN、煤气灯、远端出口雾。站台中央留人。"""
     camera((0, -10, 1.7), (0.6, 30, 3.0), lens=24)
     layer('far')
     box('tp_endwall', (0, 70, 9), (40, 0.5, 18), toon('tp_endw', '#6a6660', hthr=1, brick=dict(ax='XZ', scale=1.0, w=0.44, h=0.15, mortar=0.012, var=0.9, mc=0.72)))
-    disc('tp_open', (0, 69.6, 7), 9, emis('tp_opening', '#cac6b8', fog=True), seg=40, rot=(D(90), 0, 0))
+    box('tp_open', (0.5, 69.6, 4.5), (17, 0.2, 9), emis('tp_opening', '#c4c0b2', fog=True))
+    for k in range(4): factory_chimney('tp_fc%d' % k, (-14 + k * 10, 110, 0), h=14 + k * 3, r=0.8, col='#8a8478', smoke='#a8a49a', band='#7a766e')
     skyline('tp_sk', -40, 40, 100, 6, 14, '#9a968a', seed=51, chim=0.8)
     layer('mid')
     box('tp_plat', (-5.5, 25, -0.15), (13, 80, 0.3), toon('tp_platf', '#7a7670', nz=0.08, thr=0.4, hthr=1, brick=dict(ax='YX', scale=1.0, w=1.2, h=1.2, mortar=0.01, var=0.9, mc=0.6)), nofs=True)
@@ -2002,8 +2013,8 @@ def sc_train_platform():
     for k in range(60): box('tp_sl%d' % k, (4.6, -5 + k * 1.2, -1.08), (2.4, 0.25, 0.1), toon('sleeper', '#3a2e24', hthr=1))
     locomotive('tp_loco', (4.6, 6.0, -1.1), s=1.0)
     for k in range(3): carriage_car('tp_car%d' % k, (4.6, 20.5 + k * 12.6, -1.1), L=12, col=('#4a1a1a', '#1e2a3a', '#4a1a1a')[k])
-    ms = toon('steam', '#e8e6e0', nz=0.12, nsc=0.6, hthr=1, thr=0.38)
-    for k, (x, y, z, s) in enumerate(((4.6, 6.6, 4.6, 1.2), (4.0, 7.8, 6.0, 1.8), (2.6, 10, 7.4, 2.4), (6.5, 5.2, 0.2, 1.0), (2.6, 5.4, -0.2, 0.9), (7.0, 9, 0.4, 1.2))):
+    ms = toon('steam', '#dcdad4', shade='#b4b2ae', nz=0.12, nsc=0.6, hthr=1, thr=0.3)
+    for k, (x, y, z, s) in enumerate(((4.6, 6.6, 4.4, 0.8), (4.4, 7.4, 5.3, 1.1), (3.8, 8.6, 6.0, 1.4), (6.4, 5.4, -0.4, 0.8), (2.9, 5.6, -0.5, 0.7), (6.8, 8.5, -0.3, 0.9))):
         cloud('tp_st%d' % k, (x, y, z), s, ms, seed=k + 500, n=6, flat=0.7)
     mi = m_iron()
     for k in range(9):
@@ -2047,9 +2058,13 @@ def sc_train_platform():
     yf = -6.0
     cyl('tp_fcol', (edge(-0.9, yf), yf, -1), (edge(-0.9, yf), yf, 9), 0.3, 0.28, mi, seg=12)
     box('tp_ftrunk', (edge(-0.62, yf), yf + 0.4, -0.55), (1.1, 0.7, 0.75), toon('trunkf', '#4a3020', hthr=1, lines=('Z', 2.5, 0.06, 0.5)))
-    cloud('tp_fst', (edge(0.95, yf), yf, -0.4), 1.6, ms, seed=520, n=7, flat=0.6); NOFS.objects.link(OBJS[-1])
+    j = grp()
+    box('tp_fsign', (0, 0, 0), (2.6, 0.08, 0.6), toon('tp_signb', '#1e2a3a', hthr=1))
+    glyph('tp_fsignt', 'TINGEN', (0, -0.05, 0), 0.36, toon('tp_signtx', '#f0e8d0', glow=False), font='serif')
+    for sd in (-1, 1): cyl('tp_fsh%d' % sd, (sd * 1.0, 0, 0.3), (sd * 1.0, 0, 1.6), 0.02, 0.02, mi, seg=4, smooth=False)
+    grp_xf(j, Matrix.Translation((edge(-0.55, yf), yf, 4.2)))
 
-def sc_train_car():
+def sc_train():
     """火车头等车厢（开往贝克兰德）：深红丝绒对座长椅（后）、桃木护墙板、黄铜行李架、右侧大车窗外雾中原野/电线杆/远山（far 层）、车窗流苏帘、顶灯。中央走道留人（坐/站）。"""
     camera((-0.2, -3.6, 1.45), (0.2, 3, 1.35), lens=22)
     layer('far')
@@ -2058,7 +2073,8 @@ def sc_train_car():
     for k in range(6):
         x = 9 + k * 7; cyl('tc_pole%d' % k, (x, 6 + k * 3, -0.5), (x, 6 + k * 3, 7), 0.12, 0.1, m_wood('#3a3028'), seg=6)
         box('tc_polex%d' % k, (x, 6 + k * 3, 6.5), (0.08, 1.4, 0.08), m_wood('#3a3028'))
-    for k in range(6): pine('tc_pine%d' % k, (14 + k * 9, 20 + k * 6, -0.5), 6 + (k % 3), seed=k + 80, leaf='#3a4a42')
+    for k in range(4): factory_chimney('tc_fc%d' % k, (40 + k * 16, 90 + k * 20, -0.5), h=16 + k * 3, r=1.0, col='#6a625a', smoke='#9a9890', band='#5a5450')
+    for k in range(5): dead_tree('tc_tr%d' % k, (16 + k * 11, 30 + k * 9, -0.5), 5 + (k % 3), seed=k + 80, col='#4a4e4a', depth=3)
     layer('mid')
     mw = toon('tc_panel', '#5a2a1a', nz=0.05, hthr=1, lines=('Z', 3, 0.03, 0.4)); mv = toon('tc_velvet', '#6a1a22', nz=0.1, nsc=3, hthr=1, lines=('Z', 4, 0.05, 0.5))
     box('tc_floor', (0, 0, -0.05), (6, 12, 0.1), toon('tc_carpet', '#3a2a3a', hthr=1, lines=('Y', 2, 0.1, 0.5)), nofs=True)
@@ -2109,7 +2125,7 @@ def sc_fog_street():
     disc('fs_clkf', c + V((0, -2.05, 20)), 1.3, emis('fs_clkface', '#c8b080', fog=True), seg=24, rot=(D(90), 0, 0))
     layer('mid')
     street_ground('fs', road_w=6.0, walk_w=3.5, cob='#3e3c38', flag='#5a5852', curb='#7a7870')
-    for k in range(5): box('fs_wet%d' % k, ((-1) ** k * 1.0, 2 + k * 6, 0.005), (0.8, 3.0, 0.01), emis('fs_wetc', '#6a6250', fog=True), nofs=True)
+    for k in range(7): box('fs_wet%d' % k, ((-1) ** k * 1.4 + 0.3 * k % 1, 1 + k * 5, 0.005), (0.16, 2.2, 0.01), emis('fs_wetc', '#7a6e56', fog=True, alpha=0.5), nofs=True)
     cols = ['#8a8070', '#6e6658', '#7a6e5e', '#5e4a3c', '#8e8474', '#6a5a4a']
     k = 0
     for s_ in (-1, 1):
@@ -2150,9 +2166,11 @@ def sc_aurora_altar():
     box('aa_bw', (0, 11, 7), (30, 0.5, 14), ms)
     for k in range(2):  # 两侧墙上邪眼浮雕（暗红发光环 + 竖瞳）
         x = (-1) ** k * 7.0
-        disc('aa_eye%d' % k, (x, 10.7, 6.2), 1.1, toon('aa_eyest', '#3a2426', hthr=1), seg=32, rot=(D(90), 0, 0))
-        disc('aa_eyer%d' % k, (x, 10.68, 6.2), 0.95, emis('aa_eyec', '#c8281c'), seg=32, rot=(D(90), 0, 0), r_in=0.8, nofs=True)
-        box('aa_eyep%d' % k, (x, 10.66, 6.2), (0.16, 0.02, 0.9), emis('aa_eyec', '#c8281c'), nofs=True)
+        eye = [(math.cos(math.pi * i / 16) * 1.3, math.sin(math.pi * i / 16) * 0.55 * (1 if i <= 16 else -1)) for i in range(17)] + [(math.cos(math.pi * i / 16) * 1.3, -math.sin(math.pi * i / 16) * 0.55) for i in range(15, 0, -1)]
+        vs = [V((x + ex, 10.68, 6.2 + ez)) for ex, ez in eye]; mkobj('aa_eye%d' % k, vs, [tuple(range(len(vs)))], emis('aa_eyec', '#c8281c'), nofs=True, recalc=False)
+        vs = [V((x + ex * 0.86, 10.66, 6.2 + ez * 0.78)) for ex, ez in eye]; mkobj('aa_eyei%d' % k, vs, [tuple(range(len(vs)))], toon('aa_eyest', '#2a1416', hthr=1), nofs=True, recalc=False)
+        disc('aa_eyep%d' % k, (x, 10.64, 6.2), 0.3, emis('aa_eyec', '#c8281c'), seg=24, rot=(D(90), 0, 0), nofs=True)
+        disc('aa_eyepp%d' % k, (x, 10.63, 6.2), 0.12, emis('aa_eyeblk', '#0a0204'), seg=16, rot=(D(90), 0, 0), nofs=True)
     for k in range(2):  # 暗红兜帽旗幡（极光会）
         x = (-1) ** k * 3.6
         drape('aa_ban%d' % k, x - 0.8, x + 0.8, 10.5, 3.0, 10.6, toon('aa_banc', '#5a0e14', hthr=1, lines=('X', 2.0, 0.1, 0.5)), folds=5)
@@ -2204,7 +2222,7 @@ def sc_palace_hall():
     j = grp(); dove_crest('ph_crest', (0, 0, 0), 1.3, field='#7a1420', gold='#e0b850', dove='#f4f0e4'); grp_xf(j, Matrix.Translation((0, 12.7, 7.0)))
     for sd in (-1, 1): portrait('ph_pt%d' % sd, (sd * 3.1, 12.9, 4.0), w=1.2, h=1.6, bg='#2a2018', coat=('#1a1a2a', '#5a1a2a')[sd > 0])
     layer('mid')
-    checker_floor('ph_chk', -12, 12, -14, 13, 1.5, c1='#e8e0cc', c2='#8a6a4a', z=0.005)
+    checker_flat('ph_chk', -12, 12, -14, 13, 1.5, c1='#e8e0cc', c2='#8a6a4a', z=0.005)
     box('ph_rug', (0, 1, 0.02), (3.0, 24, 0.02), toon('ph_rugc', '#8a1420', hthr=1, lines=('X', 0.8, 0.05, 0.4)))
     for sd in (-1, 1):
         box('ph_rugb%d' % sd, (sd * 1.55, 1, 0.03), (0.12, 24, 0.02), toon('ph_rugg', '#d0a040', hthr=1))
@@ -2226,7 +2244,13 @@ def sc_palace_hall():
     yf = -7.0
     md = toon('cdr_#c8902e', '#c8902e', lines=('X', 3.6, 0.2, 0.5), nz=0.1, hthr=1)
     drape('ph_fdl', edge(-1.15, yf), edge(-0.66, yf), 6.0, -0.6, yf, md, side_gather=0.6, folds=8)
-    column('ph_fcr', (edge(0.98, yf), yf, -1.5), h=10.0, r=0.65, col='#f0eadc', gold='#d8b050')
+    column('ph_fcr', (edge(1.02, yf), yf, -1.5), h=10.0, r=0.65, col='#f0eadc', gold='#d8b050')
+    p = V((edge(0.7, yf), yf + 0.3, -0.4)); mg = m_gold('#d8b050')
+    lathe('ph_fcdb', p, [(0.3, 0), (0.08, 0.15), (0.06, 1.4), (0.12, 1.5), (0.0, 1.55)], mg, seg=12)
+    for a in (-1, 0, 1):
+        q = p + V((a * 0.35, 0, 1.55 + 0.15 * (a == 0)))
+        if a: cyl('ph_fca%d' % a, p + V((0, 0, 1.45)), q, 0.025, 0.025, mg, seg=5, smooth=False)
+        candle('ph_fcd%d' % a, q, h=0.35, r=0.045, col='#f4eedc', gold='#d8b050', seed=60 + a, halo_r=0.9)
 
 def sc_gothic_parlor():
     """哥特客厅（莎伦小姐）：紫黑墙纸 + 尖拱护墙、正中落地哥特尖拱大镜（黑檀描金框，镜面冷紫，中央留浮现位 ≈ 画面 x 0.5 / y 0.45）、两侧高脚枝形烛台、黑丝绒高背椅、枯玫瑰花瓶、侧墙尖拱彩窗月光。前景黑帷幔+烛。"""
@@ -2294,7 +2318,7 @@ def sc_gothic_parlor():
     grp_xf(j, Matrix.Translation((edge(0.9, yf), yf, 0)) @ Matrix.Scale(-1, 4, V((1, 0, 0))))
     candle('gp_fcd', (edge(0.62, yf), yf + 0.2, 0.2), h=0.6, r=0.09, col='#e8e0cc', gold='#2a2224', seed=90, halo_r=1.2)
 
-def sc_redglove_basement():
+def sc_redglove_cellar():
     """红手套地下室（伦纳德喝魔药）：粗石筒拱、后墙铁门（小铁栅窗）、右前木桌（煤油灯亮、魔药瓶、配方纸、一副红手套）、左墙武器架（左轮/长刀/银弹盒）、架上封存物罐、墙挂暗红布幡、地面排水沟。中央留人。"""
     camera((0, -7.5, 1.6), (0, 8, 2.0), lens=24)
     layer('far')
@@ -2309,7 +2333,7 @@ def sc_redglove_basement():
     sphere('rg_glove_sym', (-2.8, 7.75, 3.2), 0.22, emis('rg_gs', '#c82820'), sc=(0.8, 0.1, 1.0), sub=2, nofs=True)
     layer('mid')
     box('rg_floor', (0, 0, -0.1), (14, 20, 0.2), m_stone('#3a3638', ax='XY', w=1.0, h=1.0, name='rg_fl'), nofs=True)
-    box('rg_drain', (0, 1, 0.005), (0.3, 14, 0.02), toon('rg_drc', '#1a1818', hthr=1), nofs=True)
+    box('rg_drain', (-2.6, 1, 0.005), (0.18, 14, 0.02), toon('rg_drc', '#2a2626', hthr=1), nofs=True)
     for sd in (-1, 1): box('rg_sw%d' % sd, (sd * 4.6, 0, 1.4), (0.4, 20, 2.8), m_stone('#45403e', ax='YZ', w=0.9, h=0.45, name='rg_sws'))
     vault('rg_vault', -4.4, 4.4, -10, 8.2, 2.8, m_stone('#3e3a3a', ax='XY', w=0.9, h=0.45, name='rg_vs'))
     for k in range(4):
@@ -2343,9 +2367,12 @@ def sc_redglove_basement():
     box('rg_stool', (2.4, 0.6, 0.25), (0.45, 0.45, 0.5), m_wood('#3a2618'))
     layer('fg')
     yf = -5.5
-    for k in range(2): barrel('rg_fb%d' % k, (edge(-0.9, yf) + 0.9 * k, yf + 0.4 * k, -0.6), r=0.55, h=1.3, col='#4a3424')
-    chain('rg_fch', (edge(0.9, yf), yf, 4.0), (edge(0.9, yf), yf, 1.2), link=0.25, r=0.03, col='#2a2a2c')
-    torus('rg_hook', (edge(0.9, yf), yf, 1.0), 0.15, 0.03, toon('chain_#2a2a2c', '#2a2a2c', hthr=0.8), seg=16, rs=4, rot=(D(90), 0, 0))
+    mi = m_iron()
+    for sd in (-1, 1):  # 近景铁门栅（两侧）
+        x0 = edge(sd * 0.78, yf)
+        for q in range(4): cyl('rg_fbar%d_%d' % (sd, q), (x0 + sd * q * 0.32, yf, -1.0), (x0 + sd * q * 0.32, yf, 5.0), 0.05, 0.05, mi, seg=8)
+        for z in (0.2, 3.4): box('rg_fbh%d_%.1f' % (sd, z), (x0 + sd * 0.5, yf, z), (1.2, 0.08, 0.12), mi)
+    barrel('rg_fb0', (edge(-0.62, yf), yf + 0.6, -0.6), r=0.5, h=1.2, col='#4a3424')
 
 def sc_cemetery():
     """墓园（拉斐尔墓园·阴天冷雾，戴莉凄楚）：起伏枯草地、碎石小径通向远处铁门与小礼拜堂剪影、成排墓碑十字、石天使像、枯树乌鸦、新坟（DUNN SMITH 墓碑 + 白花圈，在右侧 x≈2.6 y≈2.5）。中央留人。"""
@@ -2359,7 +2386,7 @@ def sc_cemetery():
     ridge('cm_hill', -120, 120, 110, 8, toon('cm_hillc', '#6a7078', hthr=1, thr=0.4), seed=61)
     layer('mid')
     ground('cm_gr', '#5e6658', x=(-80, 80), y=(-14, 120), amp=0.6, freq=0.06, flat_center=True)
-    box('cm_path', (0, 20, 0.02), (2.2, 70, 0.04), toon('cm_gravel', '#8a8a84', nz=0.3, nsc=3, hthr=1, thr=0.4), nofs=True)
+    box('cm_path', (0, 20, 0.02), (2.2, 70, 0.04), toon('cm_gravel', '#6a6a66', nz=0.3, nsc=3, hthr=1, thr=0.4), nofs=True)
     rnd = random.Random(12)
     for row in range(7):
         y = 2 + row * 4.5
@@ -2368,8 +2395,10 @@ def sc_cemetery():
                 x = sd * (2.8 + q * 2.3 + rnd.uniform(-0.3, 0.3))
                 if row == 0 and sd > 0 and q == 0: continue
                 headstone('cm_hs%d_%d_%d' % (row, sd, q), (x, y + rnd.uniform(-0.6, 0.6), 0), w=rnd.uniform(0.55, 0.8), h=rnd.uniform(0.8, 1.3),
-                          col=rnd.choice(('#8a8c90', '#7a7c80', '#9a9890')), kind='cross' if rnd.random() < 0.3 else 'round', tilt=D(rnd.uniform(-6, 6)), rotz=D(rnd.uniform(-8, 8)))
-    headstone('cm_dunn', (2.6, 2.6, 0), w=0.9, h=1.4, col='#9a9a96', text='DUNN SMITH')
+                          col=rnd.choice(('#2e3036', '#3a3c42', '#26282e')), kind='cross' if rnd.random() < 0.3 else 'round', tilt=D(rnd.uniform(-6, 6)), rotz=D(rnd.uniform(-8, 8)))
+    headstone('cm_klein', (2.6, 2.6, 0), w=1.0, h=1.5, col='#2a2c32', text=None)
+    glyph('cm_kln', '克莱恩·莫雷蒂', (2.6, 2.5, 0.95), 0.12, toon('cm_gild', '#c8c0a8', glow=False, hthr=1), font='cjkb')
+    glyph('cm_kly', '1323 — 1349', (2.6, 2.5, 0.75), 0.08, toon('cm_gild', '#c8c0a8', glow=False, hthr=1), font='serif')
     box('cm_fresh', (2.6, 1.6, 0.06), (1.0, 1.9, 0.14), toon('cm_soil', '#4a3e34', nz=0.3, nsc=3, hthr=1), bevel=0.05)
     torus('cm_wreath', (2.6, 2.4, 0.75), 0.28, 0.07, toon('cm_wr', '#3a4a36', nz=0.3, nsc=8, hthr=1), seg=24, rs=6, rot=(D(80), 0, 0))
     for q in range(8):
@@ -2381,50 +2410,58 @@ def sc_cemetery():
     for sd in (-1, 1): box('cm_gp%d' % sd, (sd * 1.4, 34, 1.2), (0.4, 0.4, 2.4), m_stone('#6a6a6e', ax='XZ', w=0.6, h=0.3))
     layer('fg')
     yf = -6.5
-    headstone('cm_fhs', (edge(-0.85, yf), yf + 0.5, -0.8), w=1.0, h=1.6, col='#7a7c80', kind='cross', tilt=D(5))
+    headstone('cm_fhs', (edge(-0.85, yf), yf + 0.5, -0.8), w=1.0, h=1.6, col='#2e3036', kind='cross', tilt=D(5))
+    railing_iron('cm_frail', (edge(0.55, yf), yf + 0.2, -0.9), (edge(1.2, yf), yf + 0.5, -0.9), h=1.5)
     dead_tree('cm_ftr', (edge(1.0, yf), yf + 0.6, -1.0), 7.5, seed=700, col='#2a2a2e')
     grass('cm_fgr', (edge(0.0, yf), yf, -0.9), (2.4, 0.4), 80, 0.7, '#5a5e48', seed=701, lean=0.4)
 
 def sc_duel_fog():
-    """对决灰雾场（越级反杀·灵性碰撞，真实造物主呓语）：无边紫灰雾海、雾中浮空碎石与断柱、地面龟裂透紫光、远处巨大模糊的灰雾漩涡光；中央空地留双方对峙（左右各一）。前景雾团。"""
+    """对决灰雾场（越级反杀·灵性碰撞，真实造物主呓语）：无边灰雾海、远处巨大隐约竖瞳巨眼 + 竖立符文环（暗红）、两侧浮空碎石与断柱、地面龟裂透暗红光；中央空地留双方对峙（左右各一）。前景雾团。"""
     camera((0, -10, 1.7), (0, 20, 2.6), lens=26)
     layer('far')
-    mc = toon('df_cl2', '#6a6684', nz=0.15, nsc=0.6, hthr=1, thr=0.38)
+    mc = toon('df_cl3', '#5e5862', shade='#3e3842', nz=0.15, nsc=0.6, hthr=1, thr=0.38)
     for k in range(8): cloud('dfcl%d' % k, (-40 + k * 11.5, 45 + (k % 3) * 7, 2 + (k % 2) * 4), 6 + (k % 3), mc, seed=k + 800, n=7, flat=0.5)
-    halo('df_vortex', (0, 60, 12), 26, '#b8a8f0', 0.35, 1.6, bands=True)
-    halo('df_vortex2', (0, 59, 12), 12, '#e0d8ff', 0.35, 1.8, bands=True)
-    for k in range(5):
-        p = V((-20 + k * 10, 40 + (k % 2) * 8, 6 + (k % 3) * 3))
-        rock('df_float%d' % k, p, 1.2 + (k % 3) * 0.6, toon('df_rk', '#3a3648', hthr=1, thr=0.42), seed=k + 820, rough=0.5, flatten=0.6)
+    ec = V((0, 70, 13)); eye = [(math.cos(math.pi * i / 20) * 14, math.sin(math.pi * i / 20) * 5.0) for i in range(21)] + [(math.cos(math.pi * i / 20) * 14, -math.sin(math.pi * i / 20) * 5.0) for i in range(19, 0, -1)]
+    mkobj('df_eye', [ec + V((x, 0, z)) for x, z in eye], [tuple(range(len(eye)))], emis('df_eyec', '#8a7e86', alpha=0.35, fog=False), nofs=True, recalc=False)
+    mkobj('df_eyei', [ec + V((x * 0.95, -0.2, z * 0.86)) for x, z in eye], [tuple(range(len(eye)))], emis('df_eyed', '#3a3038', alpha=0.4), nofs=True, recalc=False)
+    vs = [ec + V((x * 0.18, -0.4, z * 0.95)) for x, z in eye]; mkobj('df_pupil', vs, [tuple(range(len(vs)))], emis('df_pup', '#a83a2e', alpha=0.55), nofs=True, recalc=False)
+    rune_ring('df_rr', ec + V((0, 0.5, 0)), 17, 1.6, '#8a2a22', n=48, rot=(D(90), 0, 0), seed=11)
+    rune_ring('df_rr2', ec + V((0, 0.6, 0)), 21, 0.9, '#6a2a26', n=36, rot=(D(90), 0, 0), seed=12)
+    for k, p in enumerate(((-22, 40, 7), (-12, 48, 11), (14, 44, 9), (24, 40, 6))):
+        rock('df_float%d' % k, p, 1.2 + (k % 3) * 0.6, toon('df_rk', '#2e2a30', hthr=1, thr=0.42), seed=k + 820, rough=0.5, flatten=0.6)
     layer('mid')
-    box('df_floor2', (0, 40, -0.2), (200, 120, 0.2), toon('df_fl2', '#4a4660', nz=0.2, nsc=0.08, hthr=1, thr=0.42), nofs=True)
-    rnd = random.Random(9)
-    vs = []; f = []
-    for k in range(26):  # 龟裂光缝
-        p = V((rnd.uniform(-9, 9), rnd.uniform(-2, 18), 0.01)); a = rnd.uniform(0, math.pi); L = rnd.uniform(0.8, 2.6)
+    box('df_floor2', (0, 40, -0.2), (200, 120, 0.2), toon('df_fl3', '#3e3a42', nz=0.2, nsc=0.08, hthr=1, thr=0.42), nofs=True)
+    rnd = random.Random(9); vs = []; f = []
+    for k in range(30):
+        p = V((rnd.uniform(-10, 10), rnd.uniform(-2, 18), 0.01)); a = rnd.uniform(0, math.pi); L = rnd.uniform(0.8, 2.6)
         d = V((math.cos(a), math.sin(a), 0)) * L / 2; n_ = V((-math.sin(a), math.cos(a), 0)) * 0.04
         b = len(vs); vs += [p - d, p - n_, p + d, p + n_]; f.append((b, b + 1, b + 2, b + 3))
-    mkobj('df_cracks', vs, f, emis('df_crk', '#c8a8ff'), nofs=True, recalc=False)
+    mkobj('df_cracks', vs, f, emis('df_crk2', '#d8503a'), nofs=True, recalc=False)
     for k, (x, y, h) in enumerate(((-7.5, 8, 3.5), (8, 10, 2.4), (-11, 16, 5.0), (12, 18, 4.2))):
-        column('df_col%d' % k, (x, y, 0), h=h, r=0.5, col='#5a5670')
-        rock('df_rub%d' % k, (x + 0.8, y - 0.6, 0), 0.5, toon('df_rk', '#3a3648', hthr=1, thr=0.42), seed=k + 840)
-    mcm = toon('df_cm2', '#7a7694', nz=0.15, nsc=0.8, hthr=1, thr=0.4)
+        column('df_col%d' % k, (x, y, 0), h=h, r=0.5, col='#4a4650')
+        rock('df_rub%d' % k, (x + 0.8, y - 0.6, 0), 0.5, toon('df_rk', '#2e2a30', hthr=1, thr=0.42), seed=k + 840)
+    mcm = toon('df_cm3', '#6a6470', shade='#48424c', nz=0.15, nsc=0.8, hthr=1, thr=0.38)
     for k, (x, y, s) in enumerate(((-10, 6, 2.4), (10, 7, 2.6), (-15, 14, 3.2), (15, 15, 3.4))):
         cloud('dfm2%d' % k, (x, y, 0.2), s, mcm, seed=k + 860, n=6, flat=0.4)
     for ob in OBJS:
         if ob.type == 'META' and ob.name not in NOFS.objects: NOFS.objects.link(ob)
     layer('fg')
-    yf = -6.5; mfg = toon('df_fg2', '#5a5672', nz=0.15, nsc=0.8, hthr=1, thr=0.4)
+    yf = -6.5; mfg = toon('df_fg3', '#4e4852', shade='#36323a', nz=0.15, nsc=0.8, hthr=1, thr=0.38)
     for k, (fx, z, s) in enumerate(((-0.95, -1.6, 2.2), (0.95, -1.8, 2.4), (-0.6, -2.4, 1.6), (0.65, -2.5, 1.5))):
         cloud('dff2%d' % k, (edge(fx, yf), yf, z), s, mfg, seed=k + 880, n=7, flat=0.45); NOFS.objects.link(OBJS[-1])
 
 def sc_logo_bg():
-    """Logo 砸屏底：正视灰雾 + 蒸汽朋克齿轮墙（铜/黄铜/铁齿轮层叠咬合、蒸汽管、压力表、铆钉板），中央大齿轮环内为灰雾空心（Logo 放画面中心 x0.5 y0.48，四周 35% 区域相对安静）。"""
+    """Logo 砸屏底（正视）：far = 无边灰雾 + 远处巨大灰色齿轮剪影 + 隐约无面人面具轮廓；mid = 四周层叠黄铜/铜/铁齿轮与压力表、中央空心大齿环（Logo 放画面中心 x0.5 y0.48，环内留空）；fg = 两下角蒸汽管口 + 喷汽。"""
     camera((0, -9, 0), (0, 0, 0), lens=18)
     layer('far')
-    box('lg_plate', (0, 3.0, 0), (30, 0.2, 17), toon('lg_platec', '#2e2e34', hthr=1, brick=dict(ax='XZ', scale=1.0, w=2.0, h=1.4, mortar=0.01, var=0.9, mc=0.6)))
-    rnd = random.Random(4)
-    for k in range(40): sphere('lg_rv%d' % k, (rnd.uniform(-13, 13), 2.88, rnd.uniform(-7, 7)), 0.06, toon('lg_rivet', '#4a4a50', hthr=0.85), sc=(1, 0.5, 1), sub=1)
+    for k, (x, z, R) in enumerate(((-16, 6, 7), (17, -5, 8), (0, 12, 6))):
+        gear('lg_fg%d' % k, (x, 22, z), R, teeth=24, th=0.6, col='#4e525c', rot=0.2 * k, spokes=6)
+    mk = [(math.sin(math.pi * i / 24) * 4.2 * (1 - 0.18 * max(0, -math.cos(math.pi * i / 24))), 5.6 * math.cos(math.pi * i / 24)) for i in range(48)]
+    mkobj('lg_mask', [V((x, 14, z + 0.4)) for x, z in mk], [tuple(range(len(mk)))], emis('lg_maskc', '#8a8e98', alpha=0.18), nofs=True, recalc=False)
+    for sd in (-1, 1):
+        eye = [(sd * 1.6 + 1.1 * math.cos(math.pi * i / 10), 1.4 + 0.42 * math.sin(math.pi * i / 10) * (1 if i <= 10 else -1)) for i in range(11)] + [(sd * 1.6 + 1.1 * math.cos(math.pi * i / 10), 1.4 - 0.42 * math.sin(math.pi * i / 10)) for i in range(9, 0, -1)]
+        mkobj('lg_meye%d' % sd, [V((x, 13.9, z)) for x, z in eye], [tuple(range(len(eye)))], emis('lg_meyec', '#3a3e48', alpha=0.3), nofs=True, recalc=False)
+    layer('mid')
     big = [(-9.5, 4.8, 3.2, 26, '#9a6a34'), (9.8, -4.6, 3.6, 28, '#a87a3a'), (-8.4, -5.6, 2.2, 18, '#6a6a70'), (8.6, 5.4, 2.0, 16, '#7a5a3a'), (-13, 0, 2.6, 20, '#5a5a62'), (13.5, 1.4, 2.4, 18, '#8a5a30')]
     for k, (x, z, R, t, col) in enumerate(big): gear('lg_g%d' % k, (x, 2.6, z), R, teeth=t, th=0.3, col=col, rot=0.1 * k, spokes=6)
     for k, (x, z, R) in enumerate(((-5.6, 6.6, 1.2), (5.4, -6.8, 1.4), (-5.0, -6.4, 1.0), (5.8, 6.8, 1.0), (-11.5, -3.5, 1.1), (11.6, 3.0, 0.9))):
@@ -2435,7 +2472,6 @@ def sc_logo_bg():
         cyl('lg_gauge%d' % k, (x, 2.2, z), (x, 2.0, z), 0.7, 0.7, m_gold('#c8a050'), seg=28)
         disc('lg_gface%d' % k, (x, 1.98, z), 0.58, toon('lg_gf', '#f0e8d0', hthr=1), seg=28, rot=(D(90), 0, 0))
         box('lg_gneedle%d' % k, (x, 1.95, z), (0.04, 0.01, 0.5), emis('lg_needle', '#8a1a1a')); piv(OBJS[-1], V((x, 1.95, z))).rotation_euler = (0, D(40 - 80 * k), 0)
-    # 中央大齿轮环（空心）
     vs = []; f = []; n = 30 * 4; R0, R1 = 3.4, 4.0
     for i in range(n):
         a = 2 * math.pi * i / n; rr = R1 + (0.35 if i % 4 in (1, 2) else 0)
@@ -2443,17 +2479,209 @@ def sc_logo_bg():
     for i in range(n):
         j = (i + 1) % n; a, b = 4 * i, 4 * j
         f += [(a, a + 1, b + 1, b), (a + 2, b + 2, b + 3, a + 3), (a + 1, a + 3, b + 3, b + 1), (a, b, b + 2, a + 2)]
-    mkobj('lg_ring', vs, f, toon('lg_ringc', '#8a6a3a', thr=0.42, hthr=0.84, nz=0.06), recalc=True)
+    mkobj('lg_ring', vs, f, toon('lg_ringc', '#8a6a3a', thr=0.42, hthr=1, nz=0.06), recalc=True)
     torus('lg_ringin', (0, 2.15, 0), 3.4, 0.08, m_gold('#c8a050'), seg=64, rs=4, rot=(D(90), 0, 0))
-    layer('mid')
-    mfog = toon('lg_fog', '#8a8c94', nz=0.15, nsc=0.6, hthr=1, thr=0.38)
-    for k, (x, z, s) in enumerate(((-6, -5.2, 2.6), (6, -5.5, 2.8), (0, -6.4, 3.0), (-11, -4, 2.2), (11, -4.6, 2.4))):
-        cloud('lg_fc%d' % k, (x, 0.5, z), s, mfog, seed=k + 900, n=7, flat=0.5); NOFS.objects.link(OBJS[-1])
+    mfog = toon('lg_fog', '#7a7e88', shade='#5a5e68', nz=0.15, nsc=0.6, hthr=1, thr=0.38)
+    for k, (x, z, s) in enumerate(((-6, -6.2, 2.4), (6, -6.4, 2.6), (-11, -5.2, 2.2), (11, -5.6, 2.4))):
+        cloud('lg_fc%d' % k, (x, 1.0, z), s, mfog, seed=k + 900, n=7, flat=0.5); NOFS.objects.link(OBJS[-1])
     layer('fg')
-    mfg = toon('lg_fogf', '#6a6c74', nz=0.15, nsc=0.6, hthr=1, thr=0.38)
-    for k, (x, z, s) in enumerate(((-6.0, -3.6, 1.8), (6.0, -3.8, 1.9), (-6.2, 3.6, 1.4), (6.2, 3.4, 1.3))):
-        cloud('lg_ff%d' % k, (x, -3.5, z), s, mfg, seed=k + 920, n=7, flat=0.5); NOFS.objects.link(OBJS[-1])
+    for sd in (-1, 1):
+        pipe('lg_fpipe%d' % sd, [(sd * 8.0, -3.5, -6.5), (sd * 6.2, -3.5, -4.6), (sd * 5.6, -3.0, -4.6)], r=0.45, col='#6a4a2a')
+        cyl('lg_fmouth%d' % sd, (sd * 5.7, -3.05, -4.6), (sd * 5.4, -2.9, -4.6), 0.62, 0.66, toon('pipe_#6a4a2a', '#6a4a2a', hthr=1), seg=16)
+        disc('lg_fhole%d' % sd, (sd * 5.38, -2.88, -4.6), 0.5, emis('lg_fhc', '#140e0a'), seg=20, rot=(0, D(90 * sd), 0), nofs=True)
+        mst = toon('lg_steam', '#c8cad0', shade='#9a9ca4', nz=0.12, nsc=0.6, hthr=1, thr=0.3)
+        for q in range(3): cloud('lg_fst%d_%d' % (sd, q), (sd * (5.0 - 0.8 * q), -3.0, -4.2 + 0.5 * q), 0.6 + 0.3 * q, mst, seed=q + 940 + sd, n=5, flat=0.7); NOFS.objects.link(OBJS[-1])
 
-SCENES.update(backlund_slum=sc_backlund_slum, backlund_city=sc_backlund_city, tingen_desk=sc_tingen_desk, train_platform=sc_train_platform, train_car=sc_train_car,
-              fog_street=sc_fog_street, aurora_altar=sc_aurora_altar, palace_hall=sc_palace_hall, gothic_parlor=sc_gothic_parlor, redglove_basement=sc_redglove_basement,
-              cemetery=sc_cemetery, duel_fog=sc_duel_fog, logo_bg=sc_logo_bg)
+def sc_tingen_room():
+    """克莱恩廷根旧屋（夜）：左侧书桌（台灯亮、摊开笔记、立着的合影相框、墨水羽毛笔）、后墙书架与小窗（窗外廷根夜雾）、右侧衣帽架挂风衣礼帽、窄床一角。人物站位中央偏右 y≈0；前景左下椅背。"""
+    camera((0, -6.2, 1.55), (0, 4, 1.45), lens=26)
+    room('tr', W=4.6, Y1=3.6, Y0=-8, H=3.3, paper='#4a4a3a', stripe=0.3, dado='#3a2a1e', floor='#3a2a1e', ceil='#2a2620', cornice='#b8ae98', dado_h=0.9)
+    layer('far')
+    j = grp(); curtain_window('tr_win', (0, 0, 0), w=1.0, h=1.3, glass='#2a3a58', drape_col='#5a4a3a', gilt='#7a6a4a', frame='#c8c0b0', panes=(2, 2), valance=False, frost=False)
+    grp_xf(j, Matrix.Translation((0.6, 3.58, 1.95)))
+    for k in range(2): halo('tr_fogw%d' % k, (0.6 + 0.3 * k, 3.5, 1.9), 0.5, '#8a9ab8', 0.25, 1.6)
+    bc = V((-1.6, 3.2, 0)); mw = m_wood('#3a2618')
+    box('tr_shf', bc + V((0, 0, 1.1)), (1.4, 0.4, 2.2), mw)
+    rnd = random.Random(4)
+    for sh in range(4):
+        z = 0.3 + sh * 0.5; x = -0.6
+        box('tr_shb%d' % sh, bc + V((0, -0.05, z - 0.04)), (1.3, 0.36, 0.04), toon('wood_dk', '#2a1a10', hthr=1))
+        while x < 0.55:
+            w = rnd.uniform(0.05, 0.11); h = rnd.uniform(0.28, 0.42); ci = rnd.randint(0, 4)
+            box('tr_bk%d_%.2f' % (sh, x), bc + V((x + w / 2, -0.12, z + h / 2)), (w, 0.26, h), toon('book_%d' % ci, ('#5a2a22', '#2a3a4a', '#4a4a2a', '#6a5a3a', '#3a2a3a')[ci], hthr=1))
+            x += w + 0.01
+    portrait('tr_pt', (2.2, 3.52, 2.0), w=0.45, h=0.56, bg='#3a3428', coat='#2a2a2a')
+    layer('mid')
+    dc = V((-2.6, 1.4, 0)); md = m_wood('#4a2e1c')
+    box('tr_desk', dc + V((0, 0, 0.76)), (1.7, 0.9, 0.07), toon('desktop', '#4a2e1c', nz=0.06, hthr=1, lines=('X', 4, 0.04, 0.3)))
+    box('tr_drw', dc + V((0.45, -0.02, 0.55)), (0.7, 0.85, 0.36), md)
+    box('tr_drwf', dc + V((0.45, -0.45, 0.55)), (0.62, 0.02, 0.28), toon('woodp', '#3a2214', hthr=1))
+    for i in (-1, 1): box('tr_leg%d' % i, dc + V((i * 0.78, -0.38, 0.36)), (0.07, 0.07, 0.72), md)
+    lathe('tr_lamp', dc + V((-0.45, 0.2, 0.8)), [(0.11, 0), (0.13, 0.04), (0.05, 0.08), (0.04, 0.28), (0.1, 0.32), (0.12, 0.4), (0.08, 0.46), (0.0, 0.46)], toon('brass', '#9a7a40', thr=0.45, hthr=1), seg=14)
+    lathe('tr_lampg', dc + V((-0.45, 0.2, 1.26)), [(0.08, 0), (0.1, 0.1), (0.06, 0.26), (0.0, 0.28)], emis('tr_lampglass', '#ffe0a0', alpha=0.85), seg=14)
+    flame('tr_lampf', dc + V((-0.45, 0.2, 1.28)), 0.08, 0.03, seed=8, halo_r=1.4, halo_col='#ffb860', tongues=1)
+    for sd in (-1, 1):
+        mkobj('tr_note%d' % sd, [dc + V((0.1 + 0.26 * (sd > 0) - 0.26, -0.25, 0.805)), dc + V((0.1 + 0.26 * (sd > 0), -0.25, 0.805)), dc + V((0.1 + 0.26 * (sd > 0), 0.08, 0.805)), dc + V((0.1 + 0.26 * (sd > 0) - 0.26, 0.08, 0.805))],
+              [(0, 1, 2, 3)], toon('notep', '#e8dcc0', hthr=1), recalc=False)
+    j = grp()  # 立着的合影相框
+    box('tr_frame', (0, 0, 0.13), (0.34, 0.03, 0.26), m_wood('#2a1a10'))
+    box('tr_photo', (0, -0.017, 0.13), (0.28, 0.005, 0.2), emis('tr_ph', '#a88e66'))
+    for q in range(5): disc('tr_phh%d' % q, (-0.1 + 0.05 * q, -0.021, 0.17 + 0.01 * (q % 2)), 0.012, emis('tr_phd', '#4a3a28'), seg=8, rot=(D(90), 0, 0), nofs=True)
+    box('tr_phb', (0, -0.021, 0.1), (0.24, 0.002, 0.08), emis('tr_phd', '#4a3a28'))
+    grp_xf(j, M_at(dc + V((0.45, 0.2, 0.8)), D(-12)))
+    lathe('tr_ink', dc + V((0.7, 0.25, 0.8)), [(0.04, 0), (0.05, 0.05), (0.025, 0.08), (0.0, 0.09)], toon('inkw', '#1a1e2a', hthr=1), seg=10)
+    ribbon('tr_quill', [dc + V((0.7 + 0.03 * t, 0.25 + 0.02 * t, 0.85 + 0.25 * t)) for t in [i / 6 for i in range(7)]], 0.045, toon('quill', '#e8e0d0', hthr=1))
+    for k in range(3): box('tr_book%d' % k, dc + V((-0.1, 0.25, 0.83 + 0.06 * k)), (0.4 - 0.03 * k, 0.3, 0.055), toon('tdb_%d' % k, ('#5a2a22', '#2a3a4a', '#6a5a3a')[k], hthr=1), rot=0.1 * k)
+    hat_stand('tr_hat', (3.0, 1.6, 0))
+    box('tr_bed', (3.6, 3.0, 0.4), (1.2, 2.0, 0.3), toon('td_bedq', '#5a5a4a', nz=0.2, hthr=1, lines=('X', 2.0, 0.1, 0.5)), bevel=0.05)
+    rug('tr_rug', (0.4, 0.8, 0), 3.2, 2.4, field='#4a2a22', border='#8a6a3a', inner='#2a2a3a')
+    layer('fg')
+    yf = -4.4; mw2 = m_wood('#3a2416')
+    j = grp()
+    box('tr_cb', (0, 0, 1.0), (0.9, 0.08, 0.7), mw2)
+    for sd in (-1, 1): box('tr_cp%d' % sd, (sd * 0.42, 0, 0.5), (0.08, 0.08, 1.5), mw2)
+    for q in range(3): box('tr_cs%d' % q, (-0.25 + 0.25 * q, 0, 0.45), (0.05, 0.05, 0.4), mw2)
+    grp_xf(j, M_at((edge(-0.72, yf), yf, -0.9), D(14)))
+
+def sc_altar_top():
+    """祭坛上方（仰视）：四方巨链自黑暗穹顶垂下汇于中央镣环，倒吊人剪影悬于画面中上（≈ x0.5 / y0.38），红光自下逆照、光柱上冲，浮灰余烬。前景近景巨链环。"""
+    camera((0, 0.5, 1.0), (0, 7.0, 6.6), lens=24)
+    layer('far')
+    ms = m_stone('#2e2628', ax='XZ', w=1.2, h=0.6, name='at_stone')
+    box('at_bw', (0, 11, 9), (30, 0.5, 18), ms)
+    box('at_ceil', (0, 4, 16), (30, 20, 0.5), m_stone('#241e20', ax='XY', w=1.2, h=1.2, name='at_ceilst'))
+    for sd in (-1, 1): box('at_sw%d' % sd, (sd * 10, 4, 9), (0.5, 20, 18), m_stone('#2a2224', ax='YZ', w=1.2, h=0.6, name='at_swst'))
+    for k in range(5):
+        y = 0 + k * 2.5; pts = [V((9.8 * math.cos(math.pi * i / 14), y, 9 + 6.5 * math.sin(math.pi * i / 14))) for i in range(15)]
+        for i in range(14): cyl('at_rib%d_%d' % (k, i), pts[i], pts[i + 1], 0.22, 0.22, toon('at_ribc', '#1e1618', hthr=1), seg=6, smooth=False)
+    layer('mid')
+    hub = V((0, 7.0, 6.2))
+    for k, p in enumerate(((-9, 10, 15), (9, 10, 15), (-9, 2, 14.5), (9, 2, 14.5), (-5, 11, 16), (5, 11, 16))):
+        q = hub + (V(p) - hub).normalized() * 1.0
+        chain('at_ch%d' % k, p, q, link=0.6, r=0.08, col='#2a2426', sag=0.5)
+    chain('at_chtop', (0, 7.0, 16), (0, 7.0, 7.7), link=0.6, r=0.08, col='#2a2426')
+    torus('at_shackle', hub + V((0, 0, 1.4)), 0.35, 0.07, toon('chain_#2a2426', '#2a2426', hthr=1), seg=24, rs=4, rot=(D(90), 0, 0))
+    torus('at_hubring', hub + V((0, 0, 1.0)), 0.9, 0.09, toon('chain_#2a2426', '#2a2426', hthr=1), seg=36, rs=5, rot=(0, 0, 0))
+    light_beam('at_beam', (0, 7.2, 2.0), (0, 7.2, 15), 1.0, '#ff5a3a', alpha=0.2)
+    light_beam('at_beam2', (0, 7.2, 2.0), (0, 7.2, 15), 0.45, '#ffa080', alpha=0.18)
+    halo('at_redh', (0, 6.5, 4.5), 6.5, '#ff2a18', 0.32, 1.6)
+    box('at_altop', (0, 7.0, 1.9), (2.9, 1.5, 0.12), toon('aa_altt', '#2a1416', hthr=1))
+    for k in range(6): candle('at_cd%d' % k, (-1.2 + k * 0.48, 7.4, 1.96), h=0.35, r=0.045, col='#5a0c10', gold='#3a2a24', seed=k + 30, halo_r=0.5)
+    layer('fg')
+    yf = 1.8
+    chain('at_fch', (edge(-1.05, yf + 1.5), yf + 1.5, 7.5), (edge(-0.55, yf + 1.5), yf + 1.5, 1.0), link=0.5, r=0.07, col='#1a1416', sag=0.6)
+    chain('at_fch2', (edge(1.1, yf + 2), yf + 2, 8.5), (edge(0.7, yf + 2), yf + 2, 0.6), link=0.5, r=0.07, col='#1a1416', sag=0.4)
+
+def sc_puppet_theatre():
+    """罗萨戈傀儡剧场：观众席通道看向小舞台——暗红天鹅绒大幕与垂幔、金色台口、台上横梁悬挂一排关节木偶（提线）、顶光一束打在台中，两侧暗红座椅排。中央通道留双方对峙/倒地位。前景台口雕花金柱 + 顶垂幔。"""
+    camera((0, -9, 1.7), (0, 8, 2.5), lens=24)
+    layer('far')
+    box('pt_bw', (0, 12, 5), (24, 0.4, 10), toon('pt_bwc', '#140608', hthr=1))
+    md = toon('pt_vel', '#5a0c14', lines=('X', 3.6, 0.2, 0.55), nz=0.1, hthr=1)
+    drape('pt_back', -5.5, 5.5, 6.5, 1.2, 10.5, toon('pt_velb', '#3a080c', lines=('X', 3.0, 0.2, 0.55), hthr=1), folds=18)
+    layer('mid')
+    box('pt_floor', (0, 0, -0.1), (30, 30, 0.2), m_floor('#2a1a14', ax='YX', w=2.0, h=0.25), nofs=True)
+    box('pt_stage', (0, 8.5, 0.6), (12, 4.5, 1.2), m_floor('#4a2c1a', ax='XY', w=1.8, h=0.2))
+    box('pt_stagef', (0, 6.22, 0.6), (12, 0.06, 1.2), toon('pt_apron', '#2a1210', hthr=1, lines=('X', 2, 0.06, 0.5)))
+    mg = m_gold('#b8903a')
+    for sd in (-1, 1):
+        box('pt_pros%d' % sd, (sd * 5.6, 6.3, 3.6), (1.0, 0.5, 7.2), toon('pt_prc', '#3a1a14', hthr=1))
+        for q in range(5): sphere('pt_orn%d_%d' % (sd, q), (sd * 5.6, 6.0, 1.6 + q * 1.2), 0.22, mg, sc=(1.2, 0.4, 1.0), sub=1)
+        drape('pt_cur%d' % sd, sd * 5.4, sd * 2.8, 6.6, 1.2, 6.5, md, side_gather=0.55, folds=8)
+    box('pt_prtop', (0, 6.3, 7.0), (12.2, 0.5, 1.0), toon('pt_prc', '#3a1a14', hthr=1))
+    for q in range(9): sphere('pt_ornt%d' % q, (-4.8 + q * 1.2, 6.02, 7.0), 0.2, mg, sc=(1.3, 0.4, 0.8), sub=1)
+    swag('pt_swag', (-5.2, 6.0, 6.5), (5.2, 6.0, 6.5), 0.9, 0.7, md)
+    for k in range(2): box('pt_beam%d' % k, (0, 8.0 + 1.6 * k, 5.6 + 0.3 * k), (10, 0.25, 0.25), m_wood('#2a1a10'))
+    cols = ['#5a1a1e', '#1e2a3a', '#4a3a1a', '#2a2a2a', '#5a1a1e', '#3a1a3a', '#1e2a3a']
+    for k in range(7):
+        marionette('pt_mar%d' % k, (-3.6 + k * 1.2, 8.0 + (k % 2) * 1.6, 4.6 - 0.25 * (k % 3)), s=0.9 + 0.1 * (k % 2), col='#a88a64', cloth=cols[k], tilt=D(8 * ((k % 3) - 1)), top=1.1)
+    light_beam('pt_spot', (0, 7.5, 9.5), (0, 8.2, 1.25), 1.8, '#ffe0b0', alpha=0.16)
+    disc('pt_spotf', (0, 8.2, 1.21), 1.6, emis('pt_spotc', '#c89070', alpha=0.35), seg=32, nofs=True)
+    for sd in (-1, 1):
+        for r in range(4):
+            for q in range(4):
+                x = sd * (2.2 + q * 0.75); y = -3.0 + r * 1.5
+                j = grp()
+                box('pt_seat%d_%d_%d' % (sd, r, q), (0, 0, 0.45), (0.6, 0.55, 0.12), toon('pt_seatc', '#6a1018', hthr=1))
+                box('pt_seatb%d_%d_%d' % (sd, r, q), (0, 0.27, 0.8), (0.6, 0.08, 0.7), toon('pt_seatc', '#6a1018', hthr=1))
+                grp_xf(j, Matrix.Translation((x, y, 0)))
+    layer('fg')
+    yf = -6.0
+    for sd in (-1, 1):
+        x = edge(sd * 1.0, yf)
+        box('pt_fcol%d' % sd, (x, yf, 3.0), (0.9, 0.5, 9.0), toon('pt_prc', '#3a1a14', hthr=1))
+        for q in range(6): sphere('pt_forn%d_%d' % (sd, q), (x - sd * 0.45, yf - 0.1, -0.5 + q * 1.1), 0.24, mg, sc=(0.5, 0.5, 1.1), sub=1)
+    swag('pt_fswag', (edge(-1.2, yf), yf, 4.6), (edge(1.2, yf), yf, 4.6), 0.8, 0.9, md)
+
+def sc_dark_alley():
+    """贝克兰德暗巷（血肉怪物异变）：两侧熏黑湿砖高墙夹窄巷、墙上铁管落水管与小铁窗、中央排水沟积水反光、杂物（破木箱/垃圾桶/麻袋）、巷尾雾中一盏昏黄壁灯逆光。中央留人。前景破箱。"""
+    camera((0, -7.5, 1.6), (0, 20, 2.0), lens=24)
+    layer('far')
+    box('da_endw', (0, 24, 6), (12, 0.4, 12), m_brick('#3a2a24', name='da_brk_end'))
+    box('da_endgap', (0.6, 23.7, 2.4), (2.0, 0.1, 4.8), emis('da_gapc', '#6a5444', fog=True))
+    layer('mid')
+    box('da_floor', (0, 8, -0.06), (4.2, 40, 0.12), m_cobble('#2e2a26', w=0.32, h=0.22), nofs=True)
+    box('da_gutter', (0, 8, 0.002), (0.4, 40, 0.01), emis('da_wet', '#4a3e34', fog=True), nofs=True)
+    for k in range(5): box('da_puddle%d' % k, ((-1) ** k * 0.6, 1 + k * 4, 0.004), (0.8, 1.4, 0.01), emis('da_wet2', '#5a4a3c', fog=True, alpha=0.6), nofs=True)
+    for sd in (-1, 1):
+        box('da_wall%d' % sd, (sd * 2.3, 8, 6), (0.4, 40, 12), m_brick(('#3a2a24', '#34262a')[sd > 0], ax='YZ', name='da_brk%d' % sd))
+        for k in range(3):
+            j = grp(); window('da_win%d_%d' % (sd, k), 0.7, 0.9, ('#2a2420', '#6a4a30')[k == 1 and sd > 0], frame='#4a4440', panes=(2, 2), sill='#3a3632', lintel='#3a3632', glass_fog=True)
+            grp_xf(j, Matrix.Translation((sd * 2.08, 3 + k * 6, 3.2 + (k % 2) * 2.6)) @ Matrix.Rotation(D(90 * sd), 4, 'Z'))
+        pipe('da_pipe%d' % sd, [(sd * 2.0, 2 + 5 * (sd > 0), 9), (sd * 2.0, 2 + 5 * (sd > 0), 0.3), (sd * 1.8, 2 + 5 * (sd > 0), 0.1)], r=0.08, col='#2a2a2c', flange=False)
+    for k in range(6): cyl('da_line%d' % k, (-2.1, 4 + k * 3, 6 + (k % 2)), (2.1, 4.4 + k * 3, 6.3 + (k % 2)), 0.01, 0.01, toon('rope', '#4a4038'), seg=4, smooth=False)
+    for k, (x, y, s) in enumerate(((-1.5, 4.5, 0.6), (-1.6, 5.1, 0.45), (1.5, 9.0, 0.55), (1.4, 14.0, 0.5))): crate('da_cr%d' % k, (x, y, 0), s, rot=0.3 * k, col='#3a2c20')
+    lathe('da_bin', (1.5, 3.0, 0), [(0.3, 0), (0.34, 0.8), (0.36, 0.82), (0.0, 0.84)], toon('da_binc', '#3a3c3a', hthr=1, lines=('Z', 6, 0.05, 0.5)), seg=16)
+    sphere('da_sack', (-1.4, 8.0, 0.25), 0.35, toon('sack', '#5a4a3a', nz=0.3, hthr=1), sc=(1.3, 0.9, 0.7), sub=2, disp=0.2, seed=8)
+    lc = V((1.45, 16, 3.6))
+    cyl('da_brk', (2.1, 16, 4.0), lc + V((0, 0, 0.4)), 0.03, 0.03, m_iron(), seg=6)
+    lathe('da_lampg', lc, [(0.1, 0), (0.18, 0.35), (0.0, 0.35)], emis('da_lampgl', '#ffc890'), seg=4, smooth=False, rot=D(45))
+    lathe('da_lampc', lc + V((0, 0, 0.34)), [(0.24, 0), (0.0, 0.2)], m_iron(), seg=4, smooth=False, rot=D(45))
+    halo('da_lamph', lc + V((0, -0.4, 0.15)), 2.4, '#ffa060', 0.5, 2.2)
+    for k in range(3): halo('da_fogh%d' % k, (0.4, 14 + k * 3, 2.5 + k * 0.4), 3.5, '#8a6a5a', 0.16, 1.6)
+    layer('fg')
+    yf = -5.0
+    for k in range(3): crate('da_fcr%d' % k, (edge(-0.8, yf) + 0.5 * k, yf + 0.3 * k, -0.6 + (0.65 if k == 2 else 0)), 0.7, rot=0.2 * k, col='#2e2418')
+    box('da_fplank', (edge(0.85, yf), yf, 0.3), (0.2, 0.1, 2.6), m_wood('#3a2a1c'), rot=0.0)
+    piv(OBJS[-1]).rotation_euler = (0, D(-14), 0)
+
+def sc_film_card():
+    """老放映室 / 胶片字幕卡底：黑暗房间、右侧台上老式放映机（双片盘）射出斜向光束（掠过画面上方）、左下桌角摞胶片盘与片盒、后墙暗幕；中央大块留黑放插入道具/字卡。前景片门框（圆角暗边 + 两侧齿孔条）。"""
+    camera((0, -6, 1.5), (0, 4, 1.4), lens=30)
+    layer('far')
+    box('fc_bw', (0, 5, 3), (20, 0.3, 8), toon('fc_curt', '#100e0c', lines=('X', 2.5, 0.25, 0.6), hthr=1))
+    box('fc_scr', (-2.4, 4.8, 2.4), (2.6, 0.05, 1.7), emis('fc_scrc', '#2a2620'))
+    layer('mid')
+    box('fc_floor', (0, 0, -0.1), (20, 14, 0.2), m_floor('#14100c', ax='YX'), nofs=True)
+    tc = V((3.4, 1.6, 0)); mw = m_wood('#2a1a10')
+    box('fc_tab', tc + V((0, 0, 0.8)), (1.6, 1.0, 0.07), mw)
+    for i in (-1, 1):
+        for jj in (-1, 1): box('fc_tl%d%d' % (i, jj), tc + V((i * 0.7, jj * 0.4, 0.4)), (0.07, 0.07, 0.8), mw)
+    mp = toon('fc_proj', '#2a2a2e', hthr=0.9); mm = m_gold('#9a8050')
+    box('fc_pbody', tc + V((0, 0, 1.15)), (0.8, 0.4, 0.6), mp, bevel=0.03)
+    cyl('fc_plens', tc + V((-0.4, 0, 1.2)), tc + V((-0.75, 0, 1.2)), 0.1, 0.12, mp, seg=16)
+    disc('fc_pglass', tc + V((-0.76, 0, 1.2)), 0.1, emis('fc_pgl', '#fff4d0'), seg=20, rot=(0, D(-90), 0), nofs=True)
+    for k, dx in enumerate((-0.3, 0.35)):
+        cyl('fc_reel%d' % k, tc + V((dx, -0.05, 1.85)), tc + V((dx, 0.05, 1.85)), 0.42, 0.42, mp, seg=28)
+        for q in range(5):
+            a = 2 * math.pi * q / 5; disc('fc_rh%d_%d' % (k, q), tc + V((dx + 0.22 * math.cos(a), -0.06, 1.85 + 0.22 * math.sin(a))), 0.08, emis('fc_rhc', '#0a0908'), seg=12, rot=(D(90), 0, 0), nofs=True)
+        cyl('fc_arm%d' % k, tc + V((dx * 0.6, 0, 1.45)), tc + V((dx, 0, 1.85)), 0.03, 0.03, mm, seg=6)
+    cyl('fc_crank', tc + V((0.42, -0.1, 1.1)), tc + V((0.6, -0.25, 1.0)), 0.025, 0.025, mm, seg=6)
+    light_beam('fc_beam', tc + V((-0.8, 0, 1.2)), (-2.4, 4.7, 2.4), 0.12, '#fff0c8', alpha=0.14)
+    halo('fc_ph', tc + V((-0.9, -0.2, 1.2)), 0.8, '#fff0c8', 0.35, 2.0)
+    rc = V((-3.4, 0.8, 0))
+    box('fc_tab2', rc + V((0, 0, 0.75)), (1.4, 0.9, 0.07), mw)
+    for k in range(4): cyl('fc_can%d' % k, rc + V((0.1 * (k % 2), 0, 0.79 + 0.07 * k)), rc + V((0.1 * (k % 2), 0, 0.85 + 0.07 * k)), 0.34, 0.34, toon('fc_canc', ('#3a3a3e', '#5a3a22')[k % 2], hthr=0.9), seg=24)
+    cyl('fc_reelx', rc + V((-0.45, 0.25, 0.79)), rc + V((-0.45, 0.25, 0.83)), 0.28, 0.28, toon('fc_film', '#2a1e14', hthr=1, lines=('X', 30, 0.2, 0.4)), seg=24)
+    layer('fg')
+    yf = -4.6
+    hv = edge(1.0, yf) * 0.8; vv = hv * 0.5625; zc = 1.49
+    for sd in (-1, 1):
+        box('fc_gate%d' % sd, (sd * hv * 1.05, yf, zc), (hv * 0.5, 0.05, vv * 3.0), toon('fc_gatec', '#0a0908', hthr=1))
+        for q in range(9): box('fc_sp%d_%d' % (sd, q), (sd * hv * 0.89, yf - 0.03, zc - vv * 0.92 + q * vv * 0.23), (hv * 0.045, 0.02, vv * 0.1), emis('fc_spc', '#3a342a'), nofs=True)
+        box('fc_gateh%d' % sd, (0, yf, zc + sd * vv * 1.08), (hv * 2.6, 0.05, vv * 0.3), toon('fc_gatec', '#0a0908', hthr=1))
+
+SCENES.update(slum_street=sc_slum_street, backlund_city=sc_backlund_city, tingen_room=sc_tingen_room, station=sc_station, train=sc_train,
+              fog_street=sc_fog_street, dark_alley=sc_dark_alley, aurora_altar=sc_aurora_altar, altar_top=sc_altar_top, palace_hall=sc_palace_hall,
+              puppet_theatre=sc_puppet_theatre, gothic_parlor=sc_gothic_parlor, redglove_cellar=sc_redglove_cellar, cemetery=sc_cemetery, duel_fog=sc_duel_fog,
+              logo_bg=sc_logo_bg, film_card=sc_film_card)
