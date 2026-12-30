@@ -34,7 +34,7 @@ _here0 = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P') + 1])) if
 exec(compile(open(os.path.join(_here0, 'gm1_spec.py'), encoding='utf-8').read(), 'gm1_spec.py', 'exec')); _G1 = SPEC
 exec(compile(open(os.path.join(_here0, 'gm2_spec.py'), encoding='utf-8').read(), 'gm2_spec.py', 'exec'))
 SPEC = {**_G1, **SPEC}
-SP = SPEC.get(SCENE, SPEC['backlund_slum']) if not PROP else dict(name='prop', light=(-0.45, -0.75, 0.55), key='#ffffff', rim='#ffffff', amb='#b8bcd0',
+SP = SPEC.get(SCENE, SPEC['slum_street']) if not PROP else dict(name='prop', light=(-0.45, -0.75, 0.55), key='#ffffff', rim='#ffffff', amb='#b8bcd0',
      line='#262a40', fog='#ffffff', fogd=(1000, 2000, 0), sky=[(0, '#ffffff'), (1, '#ffffff')], horizon=0.5, stars=0, glow=[])
 LIGHT = V(SP['light']).normalized()
 KEY, AMB = SP['key'], SP['amb']
