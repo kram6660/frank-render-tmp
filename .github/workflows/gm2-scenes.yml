@@ -2,7 +2,7 @@ name: gm2-scenes
 on:
   workflow_dispatch:
     inputs:
-      scenes: {default: 'backlund_slum,backlund_city,tingen_desk,train_platform,train_car,fog_street,aurora_altar,palace_hall,gothic_parlor,redglove_basement,cemetery,duel_fog,logo_bg,gp1,gp2,gp3,gp4'}
+      scenes: {default: 'slum_street,backlund_city,tingen_room,station,train,fog_street,dark_alley,aurora_altar,altar_top,palace_hall,puppet_theatre,gothic_parlor,redglove_cellar,cemetery,duel_fog,logo_bg,film_card,gp1,gp2,gp3,gp4,gp5'}
       res: {default: '2400x1350'}
       samples: {default: '16'}
       tag: {default: 'gm2'}
@@ -33,16 +33,18 @@ jobs:
           cp -n sxc/B/MaShanZheng-Regular.ttf gm2/B/ 2>/dev/null || true
           ls -la gm2/B/*.ttf gm2/B/*.otf
           mkdir -p out; T0=$(date +%s); S=${{ matrix.s }}
-          P1="group_photo:2100x1470 rosselle_diary:2100x1470 banknote_1000:2100x1200 iron_chain:2400x1200"
-          P2="monocle:1400x1400 deerstalker:1400x1400 muzzle_flash:1400x1400 revolver_fire:2400x1200"
-          P3="wine_glass:1400x1400 puppet_strings:1400x1400 potion_bottle:1400x1400 red_gloves:1400x1400 bread_loaf:1400x1400"
-          P4="straw:1400x1400 train_window:1600x1400 train_ticket:1400x1400 gothic_mirror:1400x1400"
+          P1="rosselle_diary:2100x1470 banknote_1000:2100x1200 chain:2400x1200 map:2100x1470 script_page:1400x1400"
+          P2="monocle:1400x1400 deerstalker:1400x1400 muzzle_flash:1400x1400 revolver_fire:2400x1200 bullet_shell:1400x1400 clown_mask:1400x1400"
+          P3="wine_glass:1400x1400 puppet_strings:1400x1400 potion:1400x1400 red_glove:1400x1400 red_gloves:1400x1400 bread:1400x1400 lace_glove:1400x1400"
+          P4="straw:1400x1400 train_window:1600x1400 train_ticket:1400x1400 mirror_frame:1400x1400 drum:1400x1400 film_reel:1400x1400"
+          P5="gramophone:1400x1400 gravestone:1400x1400 projector:1400x1400 banknotes:1400x1400 revolver:1400x1400 cane:1400x1400 pocketwatch:1400x1400"
           rp() { bl/blender -b -P gm2/B/gm2_scene.py -- --prop ${1%%:*} --res ${1##*:} --samples ${{ inputs.samples }} --out out 2>&1 | grep -E "WROTE|Error|Traceback|line |NOFONT" | grep -v "strokes set empty"; }
           case "$S" in
             gp1) for p in $P1; do rp $p; done ;;
             gp2) for p in $P2; do rp $p; done ;;
             gp3) for p in $P3; do rp $p; done ;;
             gp4) for p in $P4; do rp $p; done ;;
+            gp5) for p in $P5; do rp $p; done ;;
             *) bl/blender -b -P gm2/B/gm2_scene.py -- --scene $S --res ${{ inputs.res }} --samples ${{ inputs.samples }} --out out 2>&1 | grep -E "WROTE|Error|Traceback|line |Time|NOFONT" | grep -v "strokes set empty" ;;
           esac
           echo secs=$(( $(date +%s)-T0 )); ls -la out
