@@ -629,9 +629,10 @@ def p_monocle():
 
 def p_deerstalker():
     """猎鹿帽：花呢格（褐灰）帽冠 + 前后双檐 + 两侧护耳在顶部系结"""
-    pcam(1.2, 0.2, tilt=14, lens=50)
-    mt = toon('tweed', '#7a6a50', nz=0.25, nsc=12, hthr=1, lines=('X', 22, 0.12, 0.35))
-    mt2 = toon('tweed2', '#6a5a44', nz=0.25, nsc=12, hthr=1, lines=('Z', 22, 0.12, 0.35))
+    pcam(1.2, 0.15, tilt=22, lens=50)
+    i0 = grp()
+    mt = toon('tweed', '#7a6a50', nz=0.25, nsc=14, hthr=1, patch=('#8a7c62', 9.0, 0.5))
+    mt2 = toon('tweed2', '#6a5a44', nz=0.25, nsc=14, hthr=1, patch=('#7a6c56', 9.0, 0.5))
     lathe('ds_crown', (0, 0, 0), [(0.3, 0), (0.31, 0.08), (0.29, 0.2), (0.21, 0.3), (0.1, 0.35), (0.0, 0.36)], mt, seg=32, sy=1.08)
     for sd in (-1, 1):
         vs = []; f = []; n = 12
@@ -644,6 +645,8 @@ def p_deerstalker():
     torus('ds_bow', (0, 0, 0.42), 0.05, 0.02, toon('ds_tie', '#4a3a28'), seg=16, rs=4, rot=(D(90), 0, 0))
     for sd in (-1, 1): sphere('ds_bowl%d' % sd, (sd * 0.07, 0, 0.42), 0.05, toon('ds_tie', '#4a3a28'), sc=(1.2, 0.4, 0.6), sub=1)
     sphere('ds_btn', (0, 0, 0.4), 0.03, mt2, sub=1)
+    for k in range(6): box('ds_seam%d' % k, (0, 0, 0.18), (0.006, 0.006, 0.006), mt2)
+    grp_xf(i0, Matrix.Rotation(D(62), 4, 'Z'))
 
 def _flash(n, c, s=1.0, dirx=1):
     """枪口火光：多层星芒（白芯→黄→橙）+ 光晕，自发光不描边"""
@@ -668,9 +671,8 @@ def p_muzzle_flash():
 def p_revolver_fire():
     """左轮开火：枪口朝右 + 枪口火光 + 硝烟"""
     p_revolver()
-    _flash('rf', (1.55, -0.05, 0.18), s=0.55)
-    for k in range(4): sphere('rf_sm%d' % k, (1.4 + 0.25 * k, 0.1, 0.32 + 0.1 * k), 0.12 + 0.05 * k, toon('gunsmoke', '#c8c4bc', hthr=1, nz=0.2, nsc=3), sub=2, disp=0.25, seed=k)
-    pcam(2.6, 0.1, tilt=0, lens=50, cx=0.55)
+    _flash('rf', (1.5, -0.05, 0.18), s=0.5)
+    pcam(2.9, 0.0, tilt=0, lens=50, cx=0.6)
 
 def p_wine_glass():
     """高脚红酒杯（半杯红酒，晃出一道酒痕）"""
@@ -771,15 +773,12 @@ def p_rosselle_diary():
         f = [(i, i + 1, nx + 2 + i, nx + 1 + i) for i in range(nx)]
         mkobj('rd_pg%d' % s_, vs, f, toon('dpage', '#ecdcb4', shade='#c4ae84', thr=0.3, hthr=1), smooth=True, recalc=False)
     ink = emis('rd_ink', '#2a1c12')
-    glyph('rd_t', '罗塞尔日记', (-0.6, -0.12, 0.55), 0.17, ink, font='brush')
-    glyph('rd_d', '某年某月某日  雾', (-0.6, -0.12, 0.33), 0.085, ink, font='brush')
+    glyph('rd_t', '罗塞尔日记', (-0.62, -0.2, 0.55), 0.17, ink, font='brush')
+    glyph('rd_d', '某年某月某日  雾', (-0.62, -0.2, 0.33), 0.085, ink, font='brush')
     L = ['今天又被他们叫做天才', '可这些东西', '在我老家人人都知道', '蒸汽 齿轮 还有扑克', '我只是想回家']
-    for r, t in enumerate(L): glyph('rd_l%d' % r, t, (0.6, -0.12, 0.52 - r * 0.2), 0.09, ink, font='brush')
-    for r in range(3): glyph('rd_ll%d' % r, ('别相信神', '也别相信我', '……')[r], (-0.62, -0.12, 0.08 - r * 0.2), 0.09, ink, font='brush')
-    disc('rd_blot', (0.95, -0.115, -0.55), 0.06, emis('rd_blotc', '#2a1c12', alpha=0.7), seg=16, rot=(D(90), 0, 0), nofs=True); piv(OBJS[-1]).scale = (1.4, 1, 1)
-    torus('rd_gear', (0.35, -0.115, -0.5), 0.12, 0.008, ink, seg=24, rs=3, rot=(D(90), 0, 0))
-    for k in range(8):
-        a = k * math.pi / 4; box('rd_gt%d' % k, (0.35 + 0.14 * math.cos(a), -0.115, -0.5 + 0.14 * math.sin(a)), (0.03, 0.002, 0.03), ink, nofs=True)
+    for r, t in enumerate(L): glyph('rd_l%d' % r, t, (0.64, -0.2, 0.52 - r * 0.2), 0.085, ink, font='brush')
+    for r in range(3): glyph('rd_ll%d' % r, ('别相信神', '也别相信我', '……')[r], (-0.62, -0.2, 0.08 - r * 0.2), 0.09, ink, font='brush')
+    disc('rd_blot', (0.9, -0.16, -0.6), 0.06, emis('rd_blotc', '#2a1c12', alpha=0.7), seg=16, rot=(D(90), 0, 0), nofs=True); piv(OBJS[-1]).scale = (1.4, 1, 1)
     box('rd_rib', (0.05, -0.12, -0.35), (0.035, 0.004, 1.0), toon('ribbon', '#6a1e2a', hthr=1))
 
 def p_banknote_1000():
@@ -838,7 +837,172 @@ def p_gothic_mirror():
     for k in range(3): lathe('gm_fin%d' % k, ((k - 1) * 0.6, 0, 2.2 - 0.6 * abs(k - 1)), [(0.06, 0), (0.03, 0.12), (0.05, 0.18), (0.0, 0.32)], m_gold('#9a7a3a'), seg=8)
     box('gm_base', (0, 0, -0.08), (1.9, 0.12, 0.16), toon('gp_ebony', '#1a1216', hthr=0.9))
 
-PROPS.update(group_photo=p_group_photo, monocle=p_monocle, deerstalker=p_deerstalker, muzzle_flash=p_muzzle_flash, revolver_fire=p_revolver_fire,
-             wine_glass=p_wine_glass, puppet_strings=p_puppet_strings, potion_bottle=p_potion_bottle, red_gloves=p_red_gloves, iron_chain=p_iron_chain,
-             bread_loaf=p_bread_loaf, straw=p_straw, rosselle_diary=p_rosselle_diary, banknote_1000=p_banknote_1000, train_window=p_train_window,
-             train_ticket=p_train_ticket, gothic_mirror=p_gothic_mirror)
+
+def p_red_glove():
+    """红手套（单只，摊开掌面朝上，翻边袖口）"""
+    pcam(0.95, 0, tilt=70, lens=50)
+    _glove('rg1', (0, -0.05, 0), D(8))
+
+def p_lace_glove():
+    """黑蕾丝长手套（莎伦）：长袖筒 + 网眼蕾丝花边（镂空点阵）"""
+    pcam(1.2, 0, tilt=70, lens=50)
+    i0 = grp(); m = toon('lace_bk', '#16121a', nz=0.06, hthr=1, thr=0.42)
+    _glove('lg1', (0, 0.25, 0), 0, col='#16121a')
+    cyl('lg_long', (0, -0.15, 0), (0, -0.62, 0), 0.19, 0.22, m, seg=18)
+    for r in range(3):
+        for q in range(9):
+            a = math.pi * (0.15 + 0.7 * q / 8)
+            disc('lg_hole%d_%d' % (r, q), (0.2 * math.cos(a) - 0.1, -0.22 - r * 0.12, 0.21 * math.sin(a) * 0.6 + 0.05), 0.018, emis('lace_holec', '#5a4a66'), seg=8, nofs=True)
+    torus('lg_frill', (0, -0.62, 0), 0.23, 0.035, toon('lace_fr', '#2a2230', hthr=1, lines=('X', 30, 0.3, 0.5)), seg=40, rs=4, rot=(D(90), 0, 0))
+
+def p_bullet_shell():
+    """弹壳：一枚躺倒（硝烟淡缕）+ 一枚竖立，黄铜"""
+    pcam(0.7, 0.05, tilt=16, lens=50)
+    mb = toon('brass_sh', '#c8a050', thr=0.42, hthr=1, nz=0.05); mbd = toon('brass_shd', '#9a7838', hthr=1)
+    lathe('bs1', (0.12, 0, 0), [(0.0, 0), (0.07, 0), (0.07, 0.015), (0.06, 0.025), (0.06, 0.3), (0.055, 0.32), (0.0, 0.32)], mb, seg=24)
+    disc('bs1_p', (0.12, 0, 0.322), 0.02, mbd, seg=12)
+    j = grp(); lathe('bs2', (0, 0, 0), [(0.0, 0), (0.07, 0), (0.07, 0.015), (0.06, 0.025), (0.06, 0.3), (0.055, 0.32), (0.0, 0.32)], mb, seg=24)
+    disc('bs2_m', (0, 0, 0.322), 0.04, emis('bs_dark', '#1a1410'), seg=16, nofs=True)
+    grp_xf(j, Matrix.Translation((-0.18, -0.05, 0.06)) @ Matrix.Rotation(D(90), 4, 'Y') @ Matrix.Rotation(D(25), 4, 'X'))
+    for k in range(3): sphere('bs_sm%d' % k, (-0.33 - 0.05 * k, -0.08, 0.1 + 0.08 * k), 0.04 + 0.02 * k, emis('bs_smoke', '#c8c4bc', alpha=0.4), sub=2, disp=0.3, seed=k, nofs=True)
+
+def p_clown_mask():
+    """小丑面具（占卜家途径·序列8）：白瓷半脸面具、上扬的红色笑唇、菱形泪痕眼妆、金边"""
+    pcam(1.0, 0.0, tilt=2, lens=50)
+    mw = toon('mask_w', '#f2eee6', shade='#c8c4c8', thr=0.38, hthr=1, nz=0.02)
+    sphere('cm_face', (0, 0.0, 0), 0.38, mw, sc=(0.82, 0.38, 1.0), sub=4)
+    for sd in (-1, 1):
+        sphere('cm_eye%d' % sd, (sd * 0.13, -0.13, 0.1), 0.06, emis('cm_hole', '#120e10'), sc=(1.3, 0.3, 0.75), sub=2, nofs=True)
+        vs = [V((sd * 0.13, -0.135, -0.0)), V((sd * 0.16, -0.13, -0.08)), V((sd * 0.13, -0.12, -0.16)), V((sd * 0.1, -0.13, -0.08))]
+        mkobj('cm_tear%d' % sd, vs, [(0, 1, 2, 3)], emis('cm_blue', '#2a4a9a'), nofs=True, recalc=False)
+        ribbon('cm_brow%d' % sd, [V((sd * (0.06 + 0.07 * t), -0.14, 0.2 + 0.03 * math.sin(math.pi * t))) for t in [i / 6 for i in range(7)]], 0.012, emis('cm_ink', '#1a1418'), nofs=True)
+    pts = [V((0.17 * (2 * t - 1), -0.14 + 0.02 * abs(2 * t - 1), -0.16 + 0.08 * (2 * t - 1) ** 2)) for t in [i / 12 for i in range(13)]]
+    ribbon('cm_smile', pts, 0.035, emis('cm_red', '#b01a24'), taper=False, nofs=True)
+    disc('cm_nose', (0, -0.15, -0.03), 0.035, emis('cm_red', '#b01a24'), seg=16, rot=(D(90), 0, 0), nofs=True)
+    torus('cm_rim', (0, 0.03, 0), 1.0, 0.02, m_gold('#c8a040'), seg=48, rs=4, rot=(D(90), 0, 0)); piv(OBJS[-1], V((0, 0.03, 0))).scale = (0.31, 1, 0.38)
+    cyl('cm_ribl', (-0.3, 0.05, 0.05), (-0.5, 0.1, -0.15), 0.012, 0.01, toon('cm_rib', '#2a1a2a', hthr=1), seg=5)
+    cyl('cm_ribr', (0.3, 0.05, 0.05), (0.5, 0.1, -0.15), 0.012, 0.01, toon('cm_rib', '#2a1a2a', hthr=1), seg=5)
+
+def p_drum():
+    """军鼓（急促鼓点）：红漆鼓身 + 金色绳扣 V 纹 + 白鼓皮 + 交叉鼓槌"""
+    pcam(1.2, 0.15, tilt=18, lens=50)
+    mr = toon('drum_r', '#8a1a1e', hthr=1, thr=0.42); mg = m_gold('#c8a040'); mh = toon('drum_h', '#ece4d0', hthr=1)
+    cyl('dr_body', (0, 0, 0), (0, 0, 0.42), 0.42, 0.42, mr, seg=40)
+    for z in (0.0, 0.42): torus('dr_hoop%.2f' % z, (0, 0, z), 0.43, 0.03, toon('drum_hp', '#2a2a30', hthr=1), seg=40, rs=4)
+    disc('dr_head', (0, 0, 0.425), 0.41, mh, seg=40)
+    for k in range(10):
+        a0 = 2 * math.pi * k / 10; a1 = a0 + math.pi / 10; a2 = a0 + 2 * math.pi / 10
+        for (aa, z0_, ab, z1_) in ((a0, 0.03, a1, 0.39), (a1, 0.39, a2, 0.03)):
+            cyl('dr_v%d_%.2f' % (k, z0_), (0.44 * math.cos(aa), 0.44 * math.sin(aa), z0_), (0.44 * math.cos(ab), 0.44 * math.sin(ab), z1_), 0.008, 0.008, mg, seg=4, smooth=False)
+    for sd in (-1, 1):
+        cyl('dr_stick%d' % sd, (sd * 0.35, -0.3, 0.46), (-sd * 0.25, 0.25, 0.62), 0.018, 0.012, m_wood('#c89a60', grain=False), seg=8)
+        sphere('dr_tip%d' % sd, (-sd * 0.25, 0.25, 0.62), 0.025, m_wood('#c89a60', grain=False), sub=1)
+
+def p_film_reel():
+    """胶片盘：金属片盘（五孔）+ 一段拖出的胶片（齿孔 + 画格）"""
+    pcam(1.3, 0.1, tilt=10, lens=50)
+    mm = toon('reel_m', '#8a8c94', thr=0.42, hthr=1, nz=0.04)
+    cyl('fr_disc', (0, -0.02, 0.15), (0, 0.02, 0.15), 0.42, 0.42, mm, seg=40)
+    cyl('fr_film', (0, -0.03, 0.15), (0, 0.03, 0.15), 0.32, 0.32, toon('fr_filmc', '#2a1e14', hthr=1), seg=40)
+    cyl('fr_hub', (0, -0.05, 0.15), (0, 0.05, 0.15), 0.08, 0.08, mm, seg=16)
+    for q in range(5):
+        a = 2 * math.pi * q / 5 + 0.3; disc('fr_h%d' % q, (0.2 * math.cos(a), -0.035, 0.15 + 0.2 * math.sin(a)), 0.07, emis('fr_hole', '#141210'), seg=16, rot=(D(90), 0, 0), nofs=True)
+    vs = []; f = []; pts = [V((0.3 + 0.5 * t, -0.04 - 0.1 * t, -0.17 - 0.12 * math.sin(math.pi * t))) for t in [i / 10 for i in range(11)]]
+    ribbon('fr_strip', pts, 0.12, toon('fr_strc', '#3a2a1a', hthr=1), taper=False)
+    for k in range(10):
+        p = pts[k].lerp(pts[k + 1], 0.5)
+        box('fr_frame%d' % k, p + V((0, -0.006, 0)), (0.045, 0.002, 0.065), emis('fr_frc', '#b8a070', alpha=0.8), nofs=True)
+
+def p_gramophone():
+    """留声机：木箱底座 + 黑胶唱片 + 铜唱臂 + 大喇叭花筒"""
+    pcam(1.4, 0.45, tilt=12, lens=50)
+    mw = m_wood('#5a2e18'); mg = m_gold('#c8a040')
+    box('gr_base', (0, 0, 0.12), (0.7, 0.6, 0.24), mw, bevel=0.02)
+    cyl('gr_rec', (0, 0, 0.245), (0, 0, 0.26), 0.27, 0.27, toon('gr_vinyl', '#141216', hthr=1, lines=('X', 60, 0.15, 0.4)), seg=40)
+    disc('gr_lab', (0, 0, 0.262), 0.08, toon('gr_labc', '#a01a1e', hthr=1), seg=24)
+    cyl('gr_arm', (0.28, 0.18, 0.26), (0.28, 0.18, 0.5), 0.025, 0.025, mg, seg=8)
+    cyl('gr_arm2', (0.28, 0.18, 0.5), (0.05, -0.05, 0.42), 0.025, 0.02, mg, seg=8)
+    lathe('gr_horn', (0, 0, 0), [(0.03, 0), (0.05, 0.25), (0.1, 0.45), (0.2, 0.6), (0.38, 0.7), (0.4, 0.72), (0.0, 0.72)], toon('gr_hornc', '#c8a050', thr=0.42, hthr=1), seg=10, smooth=False)
+    ob = OBJS[-1]; ob.rotation_euler = (D(-55), 0, D(-20)); ob.location = (0.28, 0.18, 0.5)
+    disc('gr_hornin', (0, 0, 0), 0.36, toon('gr_hin', '#5a3a1a', hthr=1), seg=10); ob2 = OBJS[-1]; ob2.parent = ob; ob2.location = (0, 0, 0.715)
+    cyl('gr_crank', (-0.35, 0.0, 0.12), (-0.48, 0.0, 0.12), 0.015, 0.015, mg, seg=6)
+
+def p_gravestone():
+    """黑色墓碑：刻「克莱恩·莫雷蒂」+ 生卒年，碑前枯花一束，碑脚湿土"""
+    pcam(1.7, 0.6, tilt=6, lens=50)
+    m = toon('gs_black', '#2a2c32', shade='#16181e', nz=0.12, nsc=2, hthr=1, thr=0.42)
+    box('gs_s', (0, 0, 0.55), (0.9, 0.18, 1.1), m)
+    cyl('gs_t', (0, -0.09, 1.1), (0, 0.09, 1.1), 0.45, 0.45, m, seg=28, smooth=False)
+    box('gs_b', (0, -0.02, 0.06), (1.2, 0.4, 0.12), m)
+    g = toon('gs_gild', '#c8c0a8', glow=False, hthr=1)
+    glyph('gs_n', '克莱恩·莫雷蒂', (0, -0.1, 0.95), 0.12, g, font='cjkb')
+    glyph('gs_y', '1323 — 1349', (0, -0.1, 0.75), 0.075, g, font='serif')
+    glyph('gs_e', 'IN MEMORIAM', (0, -0.1, 1.25), 0.06, g, font='serif')
+    box('gs_soil', (0, -0.5, 0.03), (1.3, 0.6, 0.06), toon('gs_soilc', '#3a3028', nz=0.3, nsc=4, hthr=1))
+    for k in range(5):
+        cyl('gs_stem%d' % k, (0.1 + 0.03 * k, -0.35, 0.06), (0.25 + 0.06 * k, -0.42, 0.14), 0.006, 0.006, toon('gs_stemc', '#3a3a24', hthr=1), seg=4, smooth=False)
+        sphere('gs_fl%d' % k, (0.25 + 0.06 * k, -0.42, 0.15), 0.03, toon('gs_flc', '#e8e4dc', hthr=1), sub=1, disp=0.3, seed=k)
+
+def p_map():
+    """鲁恩王国旧地图：泛黄羊皮纸 + 海岸线 + 河流 + 红色虚线航线 TINGEN → BACKLUND + 罗盘玫瑰"""
+    pcam(2.0, 0, tilt=6, lens=50)
+    _paper('mp_p', 1.8, 1.25, col='#e0cc9c', curl=0.04)
+    ink = emis('mp_ink', '#4a3420'); red = emis('mp_red', '#9a1e1a'); sea = emis('mp_sea', '#a8b49a')
+    rnd = random.Random(3); n = 40; cpts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n; r = 0.5 + 0.08 * noise.noise(V((math.cos(a) * 2, math.sin(a) * 2, 0.5))) + 0.05 * noise.noise(V((math.cos(a) * 6, math.sin(a) * 6, 1.2)))
+        cpts.append((0.05 + r * math.cos(a) * 1.25, r * math.sin(a) * 0.9))
+    box('mp_sea', (0, -0.075, 0), (1.62, 0.002, 1.08), sea)
+    mkobj('mp_land', [V((x, -0.08, z)) for x, z in cpts], [tuple(range(n))], emis('mp_landc', '#e4d2a4'), nofs=True, recalc=False)
+    for i in range(n): cyl('mp_cl%d' % i, V((cpts[i][0], -0.085, cpts[i][1])), V((cpts[(i + 1) % n][0], -0.085, cpts[(i + 1) % n][1])), 0.005, 0.005, ink, seg=3, smooth=False, nofs=True)
+    rv = [V((0.1 + 0.3 * t + 0.05 * math.sin(t * 9), -0.086, 0.3 - 0.5 * t)) for t in [i / 10 for i in range(11)]]
+    for i in range(10): cyl('mp_rv%d' % i, rv[i], rv[i + 1], 0.004, 0.004, emis('mp_riv', '#6a8a9a'), seg=3, smooth=False, nofs=True)
+    A_, B_ = V((-0.3, -0.088, 0.22)), V((0.38, -0.088, -0.18))
+    for k in range(12):
+        if k % 2: continue
+        cyl('mp_rt%d' % k, A_.lerp(B_, k / 12) + V((0, 0, 0.06 * math.sin(math.pi * k / 12))), A_.lerp(B_, (k + 1) / 12) + V((0, 0, 0.06 * math.sin(math.pi * (k + 1) / 12))), 0.008, 0.008, red, seg=4, smooth=False, nofs=True)
+    for (p, t, sz) in ((A_, 'TINGEN', 0.05), (B_, 'BACKLUND', 0.06)):
+        disc('mp_dot' + t, p + V((0, -0.002, 0)), 0.022, red, seg=12, rot=(D(90), 0, 0), nofs=True)
+        glyph('mp_t' + t, t, p + V((0, -0.004, 0.06)), sz, ink, font='serif')
+    glyph('mp_title', 'KINGDOM OF LOEN', (0, -0.09, 0.5), 0.07, ink, font='serif')
+    c = V((-0.62, -0.09, -0.36))
+    for k in range(8):
+        a = k * math.pi / 4; L = 0.12 if k % 2 == 0 else 0.07
+        vs = [c, c + V((math.cos(a + 0.25) * L * 0.3, 0, math.sin(a + 0.25) * L * 0.3)), c + V((math.cos(a) * L, 0, math.sin(a) * L)), c + V((math.cos(a - 0.25) * L * 0.3, 0, math.sin(a - 0.25) * L * 0.3))]
+        mkobj('mp_cr%d' % k, vs, [(0, 1, 2, 3)], red if k == 2 else ink, nofs=True, recalc=False)
+
+def p_projector():
+    """老式放映机：铁灰机身 + 前后双片盘 + 黄铜镜头 + 手摇柄 + 三脚架"""
+    pcam(1.5, 0.75, tilt=8, lens=50)
+    mp = toon('fc_proj', '#2a2a2e', hthr=1); mm = m_gold('#9a8050')
+    box('pj_body', (0, 0, 0.75), (0.8, 0.4, 0.55), mp, bevel=0.03)
+    cyl('pj_lens', (-0.4, 0, 0.78), (-0.72, 0, 0.78), 0.1, 0.12, mm, seg=18)
+    disc('pj_glass', (-0.725, 0, 0.78), 0.09, emis('pj_gl', '#d8e4f0'), seg=18, rot=(0, D(-90), 0), nofs=True)
+    for k, dx in enumerate((-0.28, 0.32)):
+        cyl('pj_reel%d' % k, (dx, -0.05, 1.42), (dx, 0.05, 1.42), 0.4, 0.4, mp, seg=28)
+        for q in range(5):
+            a = 2 * math.pi * q / 5; disc('pj_rh%d_%d' % (k, q), (dx + 0.21 * math.cos(a), -0.06, 1.42 + 0.21 * math.sin(a)), 0.075, emis('fc_rhc', '#0a0908'), seg=12, rot=(D(90), 0, 0), nofs=True)
+        cyl('pj_arm%d' % k, (dx * 0.6, 0, 1.0), (dx, 0, 1.42), 0.03, 0.03, mm, seg=6)
+    cyl('pj_crank', (0.42, -0.1, 0.7), (0.58, -0.28, 0.62), 0.025, 0.025, mm, seg=6)
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.5; cyl('pj_leg%d' % k, (0, 0, 0.48), (0.4 * math.cos(a), 0.3 * math.sin(a), 0), 0.025, 0.02, m_wood('#3a2416', grain=False), seg=6)
+
+def p_script_page():
+    """0-08 剧本页：打字机稿（标题 SCRIPT 0-08、角色台词行）+ 红墨水批注圈改 + 回形针"""
+    pcam(2.2, 0, tilt=3, lens=50)
+    _paper('sp_p', 1.5, 2.0, col='#ece4cc', curl=0.03)
+    ink = emis('sp_ink', '#1e1a16'); red = emis('sp_red', '#a01a1a')
+    glyph('sp_t', 'SCRIPT  No. 0-08', (0, -0.09, 0.82), 0.1, ink, font='serif')
+    glyph('sp_t2', '第一幕 · 王子与魔女', (0, -0.09, 0.66), 0.09, ink, font='cjkb')
+    _textlines('sp_l1', -0.6, 0.6, 0.5, 7, 0.07, seed=4, col='#4a4436')
+    glyph('sp_h1', '王子 爱上了她', (-0.25, -0.095, -0.08), 0.085, red, font='brush')
+    torus('sp_ring', (-0.25, -0.1, -0.08), 1.0, 0.008, red, seg=40, rs=4, rot=(D(90), 0, 0)); piv(OBJS[-1], V((-0.25, -0.1, -0.08))).scale = (0.36, 1, 0.09)
+    _textlines('sp_l2', -0.6, 0.6, -0.25, 6, 0.07, seed=5, col='#4a4436')
+    glyph('sp_h2', '一切按剧本进行', (0.2, -0.095, -0.75), 0.075, red, font='brush')
+    torus('sp_clip', (0.55, -0.1, 0.9), 0.06, 0.008, toon('sp_clipc', '#9aa0a8', hthr=1), seg=20, rs=4, rot=(D(90), 0, 0)); piv(OBJS[-1], V((0.55, -0.1, 0.9))).scale = (0.6, 1, 1.8)
+
+PROPS.update(squad_photo_3d=p_group_photo, monocle=p_monocle, deerstalker=p_deerstalker, muzzle_flash=p_muzzle_flash, revolver_fire=p_revolver_fire,
+             wine_glass=p_wine_glass, puppet_strings=p_puppet_strings, potion=p_potion_bottle, red_glove=p_red_glove, red_gloves=p_red_gloves, chain=p_iron_chain,
+             bread=p_bread_loaf, straw=p_straw, rosselle_diary=p_rosselle_diary, banknote_1000=p_banknote_1000, train_window=p_train_window,
+             train_ticket=p_train_ticket, mirror_frame=p_gothic_mirror, lace_glove=p_lace_glove, bullet_shell=p_bullet_shell, clown_mask=p_clown_mask,
+             drum=p_drum, film_reel=p_film_reel, gramophone=p_gramophone, gravestone=p_gravestone, map=p_map, projector=p_projector, script_page=p_script_page)
